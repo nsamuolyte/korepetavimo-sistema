@@ -123,6 +123,27 @@ class LessonPaymentIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    @DisplayName("Paketo pirkimas: pakartotinai paspaudus „Pirkti“ tęsiamas tas pats mokėjimas, "
+            + "o nepavykęs pirkimas „Mano paketuose“ nebelieka kaip neapmokėtas")
+    void packageCheckoutIsReusedAndFailedHidden() {
+        LessonPackage pkg = lessonPackageRepository.save(
+                new LessonPackage(tutor, "5 pamokų paketas", 5, new BigDecimal("95.00")));
+
+        Payment first = paymentService.startCheckout(student, pkg.getId(), null);
+        assertEquals(first.getId(), paymentService.startCheckout(student, pkg.getId(), null).getId());
+        assertEquals(1, paymentService.purchases(student).size());
+
+        paymentService.completeCheckout(student, first.getId(), false);
+        assertTrue(paymentService.purchases(student).isEmpty());
+
+        Payment retry = paymentService.startCheckout(student, pkg.getId(), null);
+        assertNotEquals(first.getId(), retry.getId());
+        paymentService.completeCheckout(student, retry.getId(), true);
+        assertEquals(1, paymentService.purchases(student).size());
+        assertTrue(paymentService.purchases(student).get(0).isActive());
+    }
+
+    @Test
     @DisplayName("Mokėjimų puslapyje siūlomi korepetitorių, pas kuriuos mokinys turi pamokų, paketai")
     void offersForMyTutors() {
         lessonPackageRepository.save(new LessonPackage(tutor, "10 pamokų paketas", 10, new BigDecimal("160.00")));

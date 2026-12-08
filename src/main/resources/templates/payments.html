@@ -92,13 +92,10 @@
                     <span th:if="${p.active and p.remainingLessons > 0}" class="badge bg-success">Aktyvus</span>
                     <span th:if="${p.active and p.remainingLessons == 0}" class="badge bg-secondary">Išnaudotas</span>
                     <th:block th:unless="${p.active}">
-                        <span class="badge bg-warning text-dark">Neapmokėtas</span>
+                        <span class="badge bg-warning text-dark">Laukia apmokėjimo</span>
                         <a th:if="${pendingByPurchase.containsKey(p.id)}"
                            th:href="@{/payments/{id}/gateway(id=${pendingByPurchase.get(p.id)})}"
                            class="btn btn-sm btn-primary ms-1">Apmokėti</a>
-                        <a th:unless="${pendingByPurchase.containsKey(p.id)}"
-                           th:href="@{/payments/checkout/{id}(id=${p.lessonPackage.id})}"
-                           class="btn btn-sm btn-outline-primary ms-1">Pirkti iš naujo</a>
                     </th:block>
                 </td>
             </tr>

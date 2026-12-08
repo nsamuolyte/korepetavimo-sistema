@@ -12,4 +12,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     /** Pamokos mokėjimai pagal būseną (pvz. laukiantys arba sėkmingi). */
     List<Payment> findByLessonIdAndStatus(Long lessonId, PaymentStatus status);
+
+    /** Ar paketo pirkimas turi mokėjimą su nurodyta būsena (pvz. dar nebaigtą). */
+    boolean existsByPackagePurchaseIdAndStatus(Long packagePurchaseId, PaymentStatus status);
 }
