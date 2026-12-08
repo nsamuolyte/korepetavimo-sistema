@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pateikti skundą | Korepetavimo sistema</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container py-5" style="max-width: 700px;">
+
+    <a th:href="@{/complaints}" class="text-decoration-none">← Mano skundai</a>
+
+    <h1 class="h3 mt-3">Pateikti skundą</h1>
+    <p class="text-muted">
+        Aprašykite problemą: kas nutiko, kada ir su kuo. Administratorius peržiūrės skundą
+        ir informuos jus apie priimtą sprendimą.
+    </p>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/complaints/new}" method="post">
+
+                <div th:if="${reportedUser != null}" class="mb-3">
+                    <label class="form-label">Skundas dėl naudotojo</label>
+                    <input type="text" class="form-control" readonly
+                           th:value="|${reportedUser.firstName} ${reportedUser.lastName}|">
+                    <input type="hidden" name="userId" th:value="${reportedUser.id}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="category" class="form-label">Kategorija</label>
+                    <select id="category" name="category" class="form-select" required>
+                        <option value="">-- Pasirinkite --</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.name()}"
+                                th:text="${cat.label}"
+                                th:selected="${cat == selectedCategory}">Kategorija</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="subject" class="form-label">Tema</label>
+                    <input id="subject" type="text" name="subject" class="form-control" required
+                           th:maxlength="${maxSubject}" th:value="${subject}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Aprašymas</label>
+                    <textarea id="description" name="description" class="form-control" rows="6" required
+                              th:maxlength="${maxText}" th:text="${description}"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Pateikti</button>
+                <a th:href="@{/complaints}" class="btn btn-outline-secondary">Atšaukti</a>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

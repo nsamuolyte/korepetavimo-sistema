@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistemos stebėsena | Administravimas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container py-5">
+
+    <a th:href="@{/dashboard}" class="text-decoration-none">← Grįžti į paskyrą</a>
+
+    <h1 class="mt-4">Sistemos veiklos stebėsena</h1>
+    <p class="text-muted">Užregistruotos veikimo klaidos ir administravimo veiksmų žurnalas.</p>
+
+    <!-- Suvestinė -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="small text-muted">Naudotojai</div>
+                <div class="h3 mb-0" th:text="${userCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="small text-muted">Užblokuotos paskyros</div>
+                <div class="h3 mb-0" th:text="${blockedCount}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="small text-muted">Neišspręsti skundai</div>
+                <div class="h3 mb-0">
+                    <a th:href="@{/admin/complaints}" class="text-decoration-none"
+                       th:text="${openComplaints}">0</a>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="small text-muted">Klaidos per 24 val.</div>
+                <div class="h3 mb-0" th:classappend="${errorsLast24h > 0} ? 'text-danger'"
+                     th:text="${errorsLast24h}">0</div>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- Klaidų žurnalas -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h4 mb-0">Klaidų žurnalas</h2>
+        <form th:action="@{/admin/monitoring/test-error}" method="post" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Sukurti bandomąją klaidą</button>
+        </form>
+    </div>
+
+    <form th:action="@{/admin/monitoring}" method="get" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <select name="type" class="form-select">
+                <option value="">Visi klaidų tipai</option>
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t}"
+                        th:selected="${t == selectedType}">Tipas</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">Filtruoti</button>
+            <a th:href="@{/admin/monitoring}" class="btn btn-outline-secondary">Išvalyti</a>
+        </div>
+    </form>
+
+    <div class="card shadow-sm mb-5">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Laikas</th>
+                    <th>Tipas</th>
+                    <th>Komponentas</th>
+                    <th>Užklausa</th>
+                    <th>Pranešimas</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${errors}">
+                    <td class="text-nowrap" th:text="${@fmt.dateTime(e.occurredAt)}">2026-12-08 18:00</td>
+                    <td><span class="badge bg-danger" th:text="${e.type}">Tipas</span></td>
+                    <td th:text="${e.component}">Komponentas</td>
+                    <td class="small" th:text="${e.requestPath != null} ? |${e.httpMethod} ${e.requestPath}| : '–'">GET /</td>
+                    <td class="small" th:text="${#strings.abbreviate(e.message, 80)}">Pranešimas</td>
+                    <td>
+                        <a th:href="@{/admin/monitoring/errors/{id}(id=${e.id})}"
+                           class="btn btn-sm btn-outline-primary">Plačiau</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(errors)}">
+                    <td colspan="6" class="text-center py-4">Klaidų neužregistruota.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Administravimo veiksmai -->
+    <h2 class="h4 mb-2">Administravimo veiksmų žurnalas</h2>
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Laikas</th>
+                    <th>Administratorius</th>
+                    <th>Veiksmas</th>
+                    <th>Aprašymas</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${actions}">
+                    <td class="text-nowrap" th:text="${@fmt.dateTime(a.createdAt)}">2026-12-08 18:00</td>
+                    <td th:text="${a.admin != null} ? |${a.admin.firstName} ${a.admin.lastName}| : 'Sistema'">Admin</td>
+                    <td th:text="${a.type.label}">Veiksmas</td>
+                    <td th:text="${a.description}">Aprašymas</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(actions)}">
+                    <td colspan="4" class="text-center py-4">Veiksmų dar nėra.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
