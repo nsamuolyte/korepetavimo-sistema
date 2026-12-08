@@ -59,6 +59,9 @@ public class Lesson {
     /** Ar jau išsiųstas priminimas prieš pamoką (null = ne). */
     private Boolean reminderSent;
 
+    /** Kada atskirai (ne iš paketo) rezervuota pamoka buvo apmokėta; null – neapmokėta. */
+    private LocalDateTime paidAt;
+
     public Lesson() {
     }
 
@@ -160,5 +163,23 @@ public class Lesson {
 
     public void setReminderSent(boolean reminderSent) {
         this.reminderSent = reminderSent;
+    }
+
+    public LocalDateTime getPaidAt() {
+        return paidAt;
+    }
+
+    public void setPaidAt(LocalDateTime paidAt) {
+        this.paidAt = paidAt;
+    }
+
+    /** Pamoka apmokėta: nurašyta iš paketo arba sumokėta atskirai. */
+    public boolean isPaid() {
+        return packagePurchase != null || paidAt != null;
+    }
+
+    /** Atskirai rezervuota, dar neapmokėta ir neatšaukta pamoka. */
+    public boolean isPaymentDue() {
+        return !isPaid() && status != LessonStatus.CANCELLED;
     }
 }

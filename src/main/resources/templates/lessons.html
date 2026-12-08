@@ -68,7 +68,16 @@
                 <td>
                     <span th:text="${@fmt.money(l.price)}">20,00 €</span>
                     <span th:if="${l.packagePurchase != null}"
-                          class="badge bg-info text-dark">iš paketo</span>
+                          class="badge bg-info text-dark"
+                          th:title="|Nurašyta iš paketo „${l.packagePurchase.lessonPackage.name}“|">iš paketo</span>
+                    <span th:if="${l.packagePurchase == null and l.paidAt != null}"
+                          class="badge bg-success">apmokėta</span>
+                    <span th:if="${l.paymentDue}"
+                          class="badge bg-warning text-dark">neapmokėta</span>
+                    <form th:if="${l.paymentDue and (me.role.name() == 'STUDENT' or me.role.name() == 'GUARDIAN')}"
+                          th:action="@{/payments/lesson/{id}(id=${l.id})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-link p-0 ms-1">Apmokėti</button>
+                    </form>
                 </td>
                 <td>
                     <span th:if="${l.status.name() == 'SCHEDULED'}"
@@ -171,7 +180,15 @@
                 <td th:text="${l.subject}">Matematika</td>
                 <td th:text="|${l.tutor.firstName} ${l.tutor.lastName}|">Korepetitorius</td>
                 <td th:text="|${l.student.firstName} ${l.student.lastName}|">Mokinys</td>
-                <td th:text="${@fmt.money(l.price)}">20,00 €</td>
+                <td>
+                    <span th:text="${@fmt.money(l.price)}">20,00 €</span>
+                    <span th:if="${l.packagePurchase != null}"
+                          class="badge bg-info text-dark">iš paketo</span>
+                    <span th:if="${l.packagePurchase == null and l.paidAt != null}"
+                          class="badge bg-success">apmokėta</span>
+                    <span th:if="${l.paymentDue}"
+                          class="badge bg-warning text-dark">neapmokėta</span>
+                </td>
                 <td>
                     <span th:switch="${l.status.name()}">
                         <span th:case="'COMPLETED'" class="badge bg-success" th:text="${l.status.label}"></span>

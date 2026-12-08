@@ -3,6 +3,7 @@ package lt.ispk.korepetavimosistema;
 import lt.ispk.korepetavimosistema.model.*;
 import lt.ispk.korepetavimosistema.service.BookingException;
 import lt.ispk.korepetavimosistema.service.LessonService;
+import lt.ispk.korepetavimosistema.service.PaymentOption;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -150,6 +151,47 @@ class LessonBookingIntegrationTest extends IntegrationTestBase {
         lessonService.cancel(student, lesson.getId(), "Keičiasi planai");
         assertEquals(2, packagePurchaseRepository.findById(purchase.getId()).orElseThrow().getRemainingLessons());
         assertEquals(LessonStatus.CANCELLED, lessonRepository.findById(lesson.getId()).orElseThrow().getStatus());
+    }
+
+    @Test
+    @DisplayName("Turint paketą galima pasirinkti mokėti atskirai – tada pamoka iš paketo nenurašoma")
+    void bookingWithPackageCanBePaidSeparately() {
+        User tutor = tutor("tutor@test.lt", "20.00");
+        User student = user("student@test.lt", UserRole.STUDENT);
+
+        LessonPackage pkg = lessonPackageRepository.save(
+                new LessonPackage(tutor, "5 pamokų paketas", 5, new BigDecimal("95.00")));
+        PackagePurchase purchase = new PackagePurchase();
+        purchase.setBuyer(student);
+        purchase.setStudent(student);
+        purchase.setLessonPackage(pkg);
+        purchase.setRemainingLessons(3);
+        purchase.setActive(true);
+        purchase = packagePurchaseRepository.save(purchase);
+
+        // Mokėjimo būdo pasirinkimas rodo paketą ir kiek pamokų liks
+        PaymentOption option = lessonService.paymentOptions(student, tutor.getId()).get(0);
+        assertTrue(option.isHasPackage());
+        assertEquals(2, option.getRemainingAfter());
+
+        Lesson single = lessonService.book(student, tutor.getId(), null, lessonStart(10), 60, null, false);
+        assertNull(single.getPackagePurchase());
+        assertEquals(3, packagePurchaseRepository.findById(purchase.getId()).orElseThrow().getRemainingLessons());
+
+        Lesson fromPackage = lessonService.book(student, tutor.getId(), null, lessonStart(12), 60, null, true);
+        assertEquals(purchase.getId(), fromPackage.getPackagePurchase().getId());
+        assertEquals(2, packagePurchaseRepository.findById(purchase.getId()).orElseThrow().getRemainingLessons());
+    }
+
+    @Test
+    @DisplayName("Be aktyvaus paketo mokėjimo būdas – tik atskirai")
+    void paymentOptionWithoutPackage() {
+        User tutor = tutor("tutor@test.lt", "20.00");
+        User student = user("student@test.lt", UserRole.STUDENT);
+
+        PaymentOption option = lessonService.paymentOptions(student, tutor.getId()).get(0);
+        assertFalse(option.isHasPackage());
+        assertTrue(lessonService.availablePackage(student.getId(), tutor.getId()).isEmpty());
     }
 
     @Test
