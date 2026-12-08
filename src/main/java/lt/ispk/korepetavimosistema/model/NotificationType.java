@@ -8,6 +8,7 @@ public enum NotificationType {
     LESSON_RESCHEDULED("Pamoka perkelta"),
     LESSON_CANCELLED("Pamoka atšaukta"),
     LESSON_REMINDER("Priminimas"),
+    LESSON_STARTED("Pamoka pradėta"),
     NEW_MESSAGE("Nauja žinutė"),
     PAYMENT("Mokėjimas"),
     PAYOUT("Išmoka"),

@@ -268,6 +268,60 @@ public class LessonService {
         return lesson;
     }
 
+    // ======================= Pamokos vedimas =======================
+
+    @Transactional
+    public Lesson start(User actor, Long lessonId) {
+        Lesson lesson = getForUser(actor, lessonId);
+
+        if (actor.getRole() != UserRole.TUTOR
+                || !lesson.getTutor().getId().equals(actor.getId())) {
+            throw new BookingException("Pamoką pradėti gali tik jos korepetitorius.");
+        }
+
+        if (lesson.getStatus() != LessonStatus.SCHEDULED) {
+            throw new BookingException("Pradėti galima tik suplanuotą pamoką.");
+        }
+
+        if (lesson.getStartTime().isAfter(LocalDateTime.now())) {
+            throw new BookingException("Dar neatėjo pamokos pradžios laikas.");
+        }
+
+        lesson.setStatus(LessonStatus.IN_PROGRESS);
+        lessonRepository.save(lesson);
+
+        notificationService.notify(
+                lesson.getStudent(),
+                NotificationType.LESSON_STARTED,
+                "Korepetitorius " + lesson.getTutor().getFirstName()
+                        + " " + lesson.getTutor().getLastName()
+                        + " pradėjo pamoką: " + lesson.getSubject(),
+                "/lessons"
+        );
+
+        return lesson;
+    }
+
+    public Lesson join(User actor, Long lessonId) {
+        Lesson lesson = getForUser(actor, lessonId);
+
+        boolean tutor = actor.getRole() == UserRole.TUTOR
+                && lesson.getTutor().getId().equals(actor.getId());
+
+        boolean student = actor.getRole() == UserRole.STUDENT
+                && lesson.getStudent().getId().equals(actor.getId());
+
+        if (!tutor && !student) {
+            throw new BookingException("Neturite teisės prisijungti prie šios pamokos.");
+        }
+
+        if (lesson.getStatus() != LessonStatus.IN_PROGRESS) {
+            throw new BookingException("Pamoka šiuo metu nevyksta.");
+        }
+
+        return lesson;
+    }
+    /** Korepetitorius pažymi, kad pamoka įvyko (naudojama uždarbiui skaičiuoti). */
     /** Korepetitorius pažymi, kad pamoka įvyko (naudojama uždarbiui skaičiuoti). */
     @Transactional
     public Lesson complete(User actor, Long lessonId) {
@@ -276,9 +330,12 @@ public class LessonService {
         if (!lesson.getTutor().getId().equals(actor.getId())) {
             throw new BookingException("Pamoką įvykusia gali pažymėti tik jos korepetitorius.");
         }
-        if (lesson.getStatus() != LessonStatus.SCHEDULED) {
-            throw new BookingException("Įvykusia galima pažymėti tik suplanuotą pamoką.");
+
+        if (lesson.getStatus() != LessonStatus.SCHEDULED
+                && lesson.getStatus() != LessonStatus.IN_PROGRESS) {
+            throw new BookingException("Užbaigti galima tik suplanuotą arba vykstančią pamoką.");
         }
+
         if (lesson.getStartTime().isAfter(LocalDateTime.now())) {
             throw new BookingException("Pamoką įvykusia galima pažymėti tik jai prasidėjus.");
         }
