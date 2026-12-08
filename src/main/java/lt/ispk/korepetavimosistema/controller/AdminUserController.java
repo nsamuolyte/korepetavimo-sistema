@@ -1,8 +1,10 @@
 
 package lt.ispk.korepetavimosistema.controller;
 
+import lt.ispk.korepetavimosistema.model.AdminActionType;
 import lt.ispk.korepetavimosistema.model.User;
 import lt.ispk.korepetavimosistema.repository.UserRepository;
+import lt.ispk.korepetavimosistema.service.AdminActionService;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.session.SessionInformation;
@@ -22,11 +24,14 @@ public class AdminUserController {
 
     private final UserRepository userRepository;
     private final SessionRegistry sessionRegistry;
+    private final AdminActionService adminActionService;
 
     public AdminUserController(UserRepository userRepository,
-                               SessionRegistry sessionRegistry) {
+                               SessionRegistry sessionRegistry,
+                               AdminActionService adminActionService) {
         this.userRepository = userRepository;
         this.sessionRegistry = sessionRegistry;
+        this.adminActionService = adminActionService;
     }
 
     @GetMapping
@@ -89,6 +94,8 @@ public class AdminUserController {
         userRepository.save(user);
 
         expireSessions(user.getEmail());
+        adminActionService.record(AdminActionType.USER_BLOCKED,
+                "Užblokuota paskyra: " + user.getEmail());
 
         return "redirect:/admin/users";
     }
@@ -115,6 +122,8 @@ public class AdminUserController {
 
         user.setActive(true);
         userRepository.save(user);
+        adminActionService.record(AdminActionType.USER_UNBLOCKED,
+                "Atblokuota paskyra: " + user.getEmail());
 
         return "redirect:/admin/users";
     }

@@ -61,7 +61,11 @@ public class LessonController {
         List<Long> inProgressIds = new ArrayList<>();
 
         for (Lesson l : lessonService.lessonsFor(user)) {
-            if (l.getStatus() == LessonStatus.SCHEDULED && l.getEndTime().isAfter(now)) {
+            if (l.getStatus() == LessonStatus.IN_PROGRESS) {
+                upcoming.add(l);
+                inProgressIds.add(l.getId());
+            } else if (l.getStatus() == LessonStatus.SCHEDULED
+                    && l.getEndTime().isAfter(now)) {
                 upcoming.add(l);
                 if (!l.getStartTime().isAfter(now)) {
                     inProgressIds.add(l.getId());
@@ -168,6 +172,42 @@ public class LessonController {
         } catch (BookingException e) {
             redirect.addFlashAttribute("error", e.getMessage());
             return "redirect:/lessons/" + id + "/reschedule";
+        }
+    }
+
+    // ---------- Pamokos vedimas ----------
+
+    @PostMapping("/{id}/start")
+    public String start(Authentication authentication,
+                        @PathVariable Long id,
+                        RedirectAttributes redirect) {
+        User user = currentUserService.get(authentication);
+
+        try {
+            lessonService.start(user, id);
+            redirect.addFlashAttribute("success", "Pamoka sėkmingai pradėta.");
+            return "redirect:/lessons/" + id + "/join";
+        } catch (BookingException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return "redirect:/lessons";
+        }
+    }
+
+    @GetMapping("/{id}/join")
+    public String join(Authentication authentication,
+                       @PathVariable Long id,
+                       Model model,
+                       RedirectAttributes redirect) {
+        User user = currentUserService.get(authentication);
+
+        try {
+            Lesson lesson = lessonService.join(user, id);
+            model.addAttribute("lesson", lesson);
+            model.addAttribute("me", user);
+            return "lesson-room";
+        } catch (BookingException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+            return "redirect:/lessons";
         }
     }
 
