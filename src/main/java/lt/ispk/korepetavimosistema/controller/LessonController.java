@@ -5,11 +5,13 @@ import lt.ispk.korepetavimosistema.model.LessonStatus;
 import lt.ispk.korepetavimosistema.model.TutorProfile;
 import lt.ispk.korepetavimosistema.model.User;
 import lt.ispk.korepetavimosistema.model.UserRole;
+import lt.ispk.korepetavimosistema.repository.LessonPackageRepository;
 import lt.ispk.korepetavimosistema.repository.TutorProfileRepository;
 import lt.ispk.korepetavimosistema.service.AvailabilityService;
 import lt.ispk.korepetavimosistema.service.BookingException;
 import lt.ispk.korepetavimosistema.service.CurrentUserService;
 import lt.ispk.korepetavimosistema.service.LessonService;
+import lt.ispk.korepetavimosistema.service.PackageOffer;
 import lt.ispk.korepetavimosistema.util.LtFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -38,15 +40,18 @@ public class LessonController {
     private final AvailabilityService availabilityService;
     private final TutorProfileRepository tutorProfileRepository;
     private final CurrentUserService currentUserService;
+    private final LessonPackageRepository lessonPackageRepository;
 
     public LessonController(LessonService lessonService,
                             AvailabilityService availabilityService,
                             TutorProfileRepository tutorProfileRepository,
-                            CurrentUserService currentUserService) {
+                            CurrentUserService currentUserService,
+                            LessonPackageRepository lessonPackageRepository) {
         this.lessonService = lessonService;
         this.availabilityService = availabilityService;
         this.tutorProfileRepository = tutorProfileRepository;
         this.currentUserService = currentUserService;
+        this.lessonPackageRepository = lessonPackageRepository;
     }
 
     // ---------- Tvarkaraštis ----------
@@ -106,6 +111,11 @@ public class LessonController {
         model.addAttribute("isGuardian", user.getRole() == UserRole.GUARDIAN);
         model.addAttribute("children",
                 user.getRole() == UserRole.GUARDIAN ? lessonService.approvedChildren(user) : List.of());
+        // Mokėjimo būdas (paketas ar atskirai) ir paketų palyginimas
+        model.addAttribute("paymentOptions", lessonService.paymentOptions(user, profile.getUser().getId()));
+        model.addAttribute("offers", PackageOffer.compare(
+                lessonPackageRepository.findByTutorIdAndActiveTrueOrderByPriceAsc(profile.getUser().getId()),
+                profile.getHourlyRate()));
         return "book-lesson";
     }
 
@@ -116,16 +126,21 @@ public class LessonController {
                        @RequestParam int minutes,
                        @RequestParam(required = false) Long studentId,
                        @RequestParam(required = false) String subject,
+                       @RequestParam(defaultValue = "PACKAGE") String payWith,
                        RedirectAttributes redirect) {
         User user = currentUserService.get(authentication);
         TutorProfile profile = publicProfile(profileId);
 
         try {
             Lesson lesson = lessonService.book(user, profile.getUser().getId(), studentId,
-                    parse(start), minutes, subject);
+                    parse(start), minutes, subject, !"SINGLE".equals(payWith));
+            String payment = lesson.getPackagePurchase() != null
+                    ? " Nurašyta iš paketo „" + lesson.getPackagePurchase().getLessonPackage().getName()
+                            + "“, liko pamokų: " + lesson.getPackagePurchase().getRemainingLessons() + "."
+                    : " Pamoka mokama atskirai: " + LtFormat.money(lesson.getPrice()) + ".";
             redirect.addFlashAttribute("success", "Pamoka rezervuota: "
                     + LtFormat.dateTime(lesson.getStartTime()) + ", "
-                    + lesson.getSubject() + ".");
+                    + lesson.getSubject() + "." + payment);
             return "redirect:/lessons";
         } catch (BookingException e) {
             redirect.addFlashAttribute("error", e.getMessage());

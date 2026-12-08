@@ -120,21 +120,33 @@
 
             </div>
 
-            <div th:unless="${#lists.isEmpty(packages)}" class="mt-4">
+            <div th:unless="${#lists.isEmpty(packages)}" class="mt-4" id="paketai">
                 <h5>Pamokų paketai</h5>
-                <div class="list-group">
+                <div class="list-group mb-3">
                     <div class="list-group-item d-flex justify-content-between align-items-center"
-                         th:each="p : ${packages}">
+                         th:each="o : ${offers}">
                         <div>
-                            <div class="fw-semibold" th:text="${p.name}">5 pamokų paketas</div>
+                            <div class="fw-semibold">
+                                <span th:text="${o.lessonPackage.name}">5 pamokų paketas</span>
+                                <span th:if="${o.best}" class="badge bg-success ms-1">Geriausias pasiūlymas</span>
+                            </div>
                             <div class="small text-muted"
-                                 th:text="|${p.lessonCount} pamokos · ${@fmt.money(p.price)}|"></div>
+                                 th:text="|${o.lessonPackage.lessonCount} pamokos · ${@fmt.money(o.lessonPackage.price)} · ${@fmt.money(o.perLesson)} už pamoką|"></div>
+                            <div class="small" th:classappend="${o.worthIt} ? 'text-success' : 'text-danger'"
+                                 th:text="${o.worthIt} ? |Sutaupote ${@fmt.money(o.savings)} (${o.savingsPercent} %) – ${o.verdict}| : ${o.verdict}">
+                                Sutaupote 5,00 €
+                            </div>
                         </div>
                         <a th:if="${canBook}"
-                           th:href="@{/payments/checkout/{id}(id=${p.id})}"
+                           th:href="@{/payments/checkout/{id}(id=${o.lessonPackage.id})}"
                            class="btn btn-sm btn-outline-primary">Pirkti</a>
                     </div>
                 </div>
+
+                <details>
+                    <summary class="fw-semibold mb-2">Ar apsimoka pirkti paketą? Palyginkite</summary>
+                    <div th:replace="~{fragments/package-compare :: compare(${offers}, ${tutor.hourlyRate})}"></div>
+                </details>
             </div>
 
             <div class="mt-4">

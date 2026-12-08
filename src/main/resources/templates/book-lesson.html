@@ -48,7 +48,7 @@
 
                 <div class="col-auto">
                     <div class="fs-5">
-                        Kaina: <strong th:text="${@fmt.money(price)}">20,00 €</strong>
+                        Atskiros pamokos kaina: <strong th:text="${@fmt.money(price)}">20,00 €</strong>
                     </div>
                 </div>
             </form>
@@ -91,7 +91,7 @@
                     <a th:href="@{/guardian/students}">Susieti vaiko paskyrą</a>.
                 </div>
 
-                <select th:unless="${#lists.isEmpty(children)}" name="studentId"
+                <select th:unless="${#lists.isEmpty(children)}" name="studentId" id="studentSelect"
                         class="form-select" required>
 
                     <option th:each="c : ${children}"
@@ -99,6 +99,72 @@
                             th:text="|${c.firstName} ${c.lastName}|">Vaikas</option>
 
                 </select>
+            </div>
+        </div>
+
+        <!-- Mokėjimo būdas: iš paketo ar atskirai -->
+        <div class="card shadow-sm mb-4" th:unless="${#lists.isEmpty(paymentOptions)}">
+            <div class="card-body">
+                <h5>Mokėjimo būdas</h5>
+
+                <div th:each="opt, os : ${paymentOptions}" class="payment-option"
+                     th:attr="data-student=${opt.student.id}"
+                     th:classappend="${os.index > 0} ? 'd-none' : ''">
+
+                    <p th:if="${isGuardian}" class="small text-muted mb-2"
+                       th:text="|Mokinys: ${opt.student.firstName} ${opt.student.lastName}|">Mokinys</p>
+
+                    <!-- Turi aktyvų paketą -->
+                    <th:block th:if="${opt.hasPackage}">
+                        <div class="form-check border rounded p-3 ps-5 mb-2">
+                            <input class="form-check-input" type="radio" name="payWith" value="PACKAGE" checked
+                                   th:id="|pay-package-${os.index}|" th:disabled="${os.index > 0}">
+                            <label class="form-check-label w-100" th:for="|pay-package-${os.index}|">
+                                <span class="fw-semibold">Nurašyti iš paketo</span>
+                                <span class="badge bg-success ms-1">0,00 € dabar</span>
+                                <div class="small text-muted">
+                                    „<span th:text="${opt.purchase.lessonPackage.name}">5 pamokų paketas</span>“ –
+                                    liko <strong th:text="${opt.purchase.remainingLessons}">3</strong>
+                                    iš <span th:text="${opt.purchase.lessonPackage.lessonCount}">5</span> pamokų,
+                                    po rezervacijos liks <strong th:text="${opt.remainingAfter}">2</strong>.
+                                </div>
+                            </label>
+                        </div>
+                        <div class="form-check border rounded p-3 ps-5">
+                            <input class="form-check-input" type="radio" name="payWith" value="SINGLE"
+                                   th:id="|pay-single-${os.index}|" th:disabled="${os.index > 0}">
+                            <label class="form-check-label w-100" th:for="|pay-single-${os.index}|">
+                                <span class="fw-semibold">Mokėti už šią pamoką atskirai</span>
+                                <span class="badge bg-secondary ms-1" th:text="${@fmt.money(price)}">20,00 €</span>
+                                <div class="small text-muted">Paketo pamokos lieka nepanaudotos.</div>
+                            </label>
+                        </div>
+                    </th:block>
+
+                    <!-- Paketo neturi -->
+                    <th:block th:unless="${opt.hasPackage}">
+                        <input type="hidden" name="payWith" value="SINGLE" th:disabled="${os.index > 0}">
+                        <div class="alert alert-secondary mb-0">
+                            Aktyvaus šio korepetitoriaus pamokų paketo nėra – pamoka mokama atskirai:
+                            <strong th:text="${@fmt.money(price)}">20,00 €</strong>.
+                            <th:block th:with="bestOffer=${offers.^[best]}">
+                                <div th:if="${bestOffer != null}" class="small mt-1">
+                                    Su paketu „<span th:text="${bestOffer.lessonPackage.name}">5 pamokų paketas</span>“
+                                    viena pamoka kainuotų
+                                    <strong th:text="${@fmt.money(bestOffer.perLesson)}">19,00 €</strong>
+                                    (<span th:text="|${bestOffer.savingsPercent} %|">5 %</span> pigiau).
+                                    <a th:href="@{/tutors/{id}(id=${profile.id})} + '#paketai'">Peržiūrėti paketus</a>
+                                </div>
+                            </th:block>
+                        </div>
+                    </th:block>
+                </div>
+
+                <details class="mt-3" th:unless="${#lists.isEmpty(offers)}">
+                    <summary class="small fw-semibold">Ar apsimoka pirkti paketą? Palyginkite</summary>
+                    <div class="mt-2"
+                         th:replace="~{fragments/package-compare :: compare(${offers}, ${profile.hourlyRate})}"></div>
+                </details>
             </div>
         </div>
 
@@ -146,11 +212,27 @@
         </button>
 
         <p class="small text-muted mt-2">
-            Jei turite aktyvų šio korepetitoriaus pamokų paketą, pamoka bus nurašyta iš jo.
             Pamoką galėsite perkelti arba atšaukti ne vėliau kaip prieš 24 val.
         </p>
 
     </form>
+
+    <!-- Globėjui: rodomas pasirinkto vaiko mokėjimo būdas -->
+    <script>
+        (function () {
+            var select = document.getElementById('studentSelect');
+            if (!select) return;
+            function sync() {
+                document.querySelectorAll('.payment-option').forEach(function (block) {
+                    var on = block.dataset.student === select.value;
+                    block.classList.toggle('d-none', !on);
+                    block.querySelectorAll('input').forEach(function (input) { input.disabled = !on; });
+                });
+            }
+            select.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
 
 </div>
 

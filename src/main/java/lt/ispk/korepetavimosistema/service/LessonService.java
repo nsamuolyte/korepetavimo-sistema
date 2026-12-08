@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -70,6 +71,18 @@ public class LessonService {
     @Transactional
     public Lesson book(User actor, Long tutorUserId, Long studentId,
                        LocalDateTime start, int minutes, String subject) {
+        return book(actor, tutorUserId, studentId, start, minutes, subject, true);
+    }
+
+    /**
+     * Rezervuoja pamoką.
+     *
+     * @param usePackage ar nurašyti pamoką iš aktyvaus šio korepetitoriaus paketo (jei toks yra);
+     *                   false – pamoka mokama atskirai net turint paketą
+     */
+    @Transactional
+    public Lesson book(User actor, Long tutorUserId, Long studentId,
+                       LocalDateTime start, int minutes, String subject, boolean usePackage) {
 
         if (!AvailabilityService.DURATIONS.contains(minutes)) {
             throw new BookingException("Netinkama pamokos trukmė.");
@@ -122,17 +135,14 @@ public class LessonService {
         lesson.setStatus(LessonStatus.SCHEDULED);
         lesson.setPrice(calculatePrice(profile.getHourlyRate(), minutes));
 
-        // Jei mokinys turi aktyvų paketą pas šį korepetitorių – nurašome vieną pamoką.
-        packagePurchaseRepository
-                .findByStudentIdAndLessonPackageTutorIdAndActiveTrueAndRemainingLessonsGreaterThanOrderByPurchasedAtAsc(
-                        student.getId(), tutor.getId(), 0)
-                .stream()
-                .findFirst()
-                .ifPresent(purchase -> {
-                    purchase.setRemainingLessons(purchase.getRemainingLessons() - 1);
-                    packagePurchaseRepository.save(purchase);
-                    lesson.setPackagePurchase(purchase);
-                });
+        // Jei pasirinkta mokėti paketu ir mokinys turi aktyvų paketą pas šį korepetitorių – nurašome vieną pamoką.
+        if (usePackage) {
+            availablePackage(student.getId(), tutor.getId()).ifPresent(purchase -> {
+                purchase.setRemainingLessons(purchase.getRemainingLessons() - 1);
+                packagePurchaseRepository.save(purchase);
+                lesson.setPackagePurchase(purchase);
+            });
+        }
 
         lessonRepository.save(lesson);
 
@@ -141,6 +151,23 @@ public class LessonService {
                         + " (" + lesson.getSubject() + ", mokinys " + fullName(student) + ").");
 
         return lesson;
+    }
+
+    /** Seniausias aktyvus mokinio paketas pas korepetitorių, kuriame dar liko pamokų. */
+    public Optional<PackagePurchase> availablePackage(Long studentId, Long tutorUserId) {
+        return packagePurchaseRepository
+                .findByStudentIdAndLessonPackageTutorIdAndActiveTrueAndRemainingLessonsGreaterThanOrderByPurchasedAtAsc(
+                        studentId, tutorUserId, 0)
+                .stream()
+                .findFirst();
+    }
+
+    /** Mokėjimo būdo pasirinkimai rezervacijos formoje: mokiniui – jam pačiam, globėjui – kiekvienam vaikui. */
+    public List<PaymentOption> paymentOptions(User actor, Long tutorUserId) {
+        List<User> students = actor.getRole() == UserRole.GUARDIAN ? approvedChildren(actor) : List.of(actor);
+        return students.stream()
+                .map(s -> new PaymentOption(s, availablePackage(s.getId(), tutorUserId).orElse(null)))
+                .toList();
     }
 
     /** Pamokos kaina = valandinis įkainis × trukmė valandomis, suapvalinta iki 0,01 EUR (NFR-ST1). */

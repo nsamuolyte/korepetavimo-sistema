@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Paketų palyginimas su atskiromis pamokomis ir skaičiuoklė „Kas pigiau?“.
+  Parametrai: offers – List<PackageOffer>, rate – korepetitoriaus valandinis įkainis.
+-->
+<div th:fragment="compare(offers, rate)" class="package-compare" th:if="${!#lists.isEmpty(offers)}">
+
+    <div class="table-responsive">
+        <table class="table table-bordered bg-white align-middle mb-2">
+            <thead class="table-light">
+            <tr>
+                <th>Paketas</th>
+                <th>Kaina</th>
+                <th>1 pamoka pakete</th>
+                <th>Tiek pat atskirai</th>
+                <th>Sutaupote</th>
+                <th>Išvada</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${offers}">
+                <td>
+                    <span class="fw-semibold" th:text="${o.lessonPackage.name}">5 pamokų paketas</span>
+                    <span th:if="${o.best}" class="badge bg-success ms-1">Geriausias pasiūlymas</span>
+                    <div class="small text-muted" th:text="|${o.lessonPackage.lessonCount} pamokos|">5 pamokos</div>
+                </td>
+                <td th:text="${@fmt.money(o.lessonPackage.price)}">95,00 €</td>
+                <td>
+                    <span th:text="${@fmt.money(o.perLesson)}">19,00 €</span>
+                    <div class="small text-muted" th:text="|vietoj ${@fmt.money(o.singlePrice)}|">vietoj 20,00 €</div>
+                </td>
+                <td th:text="${@fmt.money(o.singlesTotal)}">100,00 €</td>
+                <td>
+                    <span th:if="${o.worthIt}" class="text-success fw-semibold"
+                          th:text="|${@fmt.money(o.savings)} (${o.savingsPercent} %)|">5,00 € (5 %)</span>
+                    <span th:unless="${o.worthIt}" class="text-muted">–</span>
+                </td>
+                <td>
+                    <span th:classappend="${o.worthIt} ? 'text-success' : 'text-danger'"
+                          th:text="${o.verdict}">Apsimoka, jei išnaudosite visas 5 pamokas.</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted">
+        Lyginama su 60 min. pamokos kaina
+        (<span th:text="|${@fmt.money(rate)}/val.|">20,00 €/val.</span>).
+        Paketo pamokos nurašomos rezervuojant, todėl paketas apsimoka tik tada, kai planuojate jas išnaudoti.
+    </p>
+
+    <!-- Skaičiuoklė: kas pigiau planuojamam pamokų skaičiui -->
+    <div class="card bg-light border-0 package-calc"
+         th:attr="data-rate=${rate}">
+        <div class="card-body">
+            <h6 class="mb-2">Kas pigiau? Apskaičiuokite pagal savo planą</h6>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <label class="form-label mb-0" for="plannedLessons">Kiek pamokų planuojate?</label>
+                <input id="plannedLessons" type="number" min="1" max="50" value="5"
+                       class="form-control planned-lessons" style="max-width: 100px;">
+            </div>
+            <span th:each="o : ${offers}" class="d-none package-data"
+                  th:attr="data-name=${o.lessonPackage.name},data-count=${o.lessonPackage.lessonCount},data-price=${o.lessonPackage.price}"></span>
+            <ul class="list-group calc-result"></ul>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var root = document.currentScript.closest('.package-compare');
+            var calc = root.querySelector('.package-calc');
+            var input = calc.querySelector('.planned-lessons');
+            var out = calc.querySelector('.calc-result');
+            var rate = parseFloat(calc.dataset.rate);
+            var packages = Array.prototype.map.call(calc.querySelectorAll('.package-data'), function (el) {
+                return {name: el.dataset.name, count: parseInt(el.dataset.count, 10), price: parseFloat(el.dataset.price)};
+            });
+
+            function money(v) {
+                return v.toFixed(2).replace('.', ',') + ' €';
+            }
+
+            function lessonsWord(n) {
+                var d = n % 10, t = n % 100;
+                if (d === 1 && t !== 11) return n + ' pamoka';
+                if (d === 0 || (t >= 11 && t <= 19)) return n + ' pamokų';
+                return n + ' pamokos';
+            }
+
+            function render() {
+                var n = Math.max(1, Math.min(50, parseInt(input.value, 10) || 1));
+                var options = [{label: 'Visos pamokos atskirai', detail: lessonsWord(n) + ' × ' + money(rate), cost: n * rate}];
+                packages.forEach(function (p) {
+                    var full = Math.floor(n / p.count), rest = n - full * p.count;
+                    var mixed = full * p.price + rest * rate;
+                    var up = Math.ceil(n / p.count);
+                    var allPackages = up * p.price;
+                    if (full > 0) {
+                        options.push({
+                            label: full + ' × „' + p.name + '“' + (rest ? ' + ' + lessonsWord(rest) + ' atskirai' : ''),
+                            detail: rest ? '' : 'visos pamokos išnaudojamos',
+                            cost: mixed
+                        });
+                    }
+                    if (rest > 0) {
+                        options.push({
+                            label: up + ' × „' + p.name + '“',
+                            detail: 'liktų nepanaudotų: ' + lessonsWord(up * p.count - n),
+                            cost: allPackages
+                        });
+                    }
+                });
+                options.sort(function (a, b) { return a.cost - b.cost; });
+                var cheapest = options[0].cost;
+                var singles = n * rate;
+                out.innerHTML = '';
+                options.forEach(function (o, i) {
+                    var li = document.createElement('li');
+                    li.className = 'list-group-item d-flex justify-content-between align-items-center'
+                        + (i === 0 ? ' list-group-item-success' : '');
+                    var left = document.createElement('div');
+                    left.textContent = o.label;
+                    if (o.detail) {
+                        var small = document.createElement('div');
+                        small.className = 'small text-muted';
+                        small.textContent = o.detail;
+                        left.appendChild(small);
+                    }
+                    var right = document.createElement('div');
+                    right.className = 'text-end';
+                    right.textContent = money(o.cost);
+                    if (i === 0) {
+                        var tag = document.createElement('div');
+                        tag.className = 'small fw-semibold';
+                        tag.textContent = singles - cheapest > 0.004
+                            ? 'Pigiausia – sutaupysite ' + money(singles - cheapest)
+                            : 'Pigiausia';
+                        right.appendChild(tag);
+                    }
+                    li.appendChild(left);
+                    li.appendChild(right);
+                    out.appendChild(li);
+                });
+            }
+
+            input.addEventListener('input', render);
+            render();
+        })();
+    </script>
+</div>
+
+</body>
+</html>
