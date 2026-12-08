@@ -19,6 +19,16 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
 
     List<Lesson> findByStudentIdInOrderByStartTimeAsc(Collection<Long> studentIds);
 
+    /** Ar korepetitorius turi (turėjo) pamokų su mokiniu – tik tada jis mato mokinio mokymosi duomenis (NFR-A4). */
+    boolean existsByTutorIdAndStudentId(Long tutorId, Long studentId);
+
+    /** Korepetitoriaus ir mokinio pamokos pagal būseną, naujausios viršuje (pažangos įrašams). */
+    List<Lesson> findByTutorIdAndStudentIdAndStatusOrderByStartTimeDesc(
+            Long tutorId,
+            Long studentId,
+            LessonStatus status
+    );
+
     List<Lesson> findByTutorIdAndStatusNotAndStartTimeBetweenOrderByStartTimeAsc(
             Long tutorId,
             LessonStatus status,

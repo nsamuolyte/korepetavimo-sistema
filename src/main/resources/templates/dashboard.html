@@ -30,6 +30,8 @@
         <a th:href="@{/tutors}" class="btn btn-primary">Ieškoti korepetitoriaus</a>
         <a th:href="@{/lessons}" class="btn btn-primary">Mano pamokos</a>
         <a th:href="@{/payments}" class="btn btn-outline-primary">Mokėjimai ir paketai</a>
+        <a th:href="@{/learning}" class="btn btn-primary">Mokymosi medžiaga ir užduotys</a>
+        <a th:href="@{/learning/progress}" class="btn btn-outline-primary">Mano pažanga</a>
         <a th:href="@{/student/guardians}" class="btn btn-outline-primary">Mano globėjai</a>
     </div>
 
@@ -38,6 +40,8 @@
         <a th:href="@{/tutors}" class="btn btn-primary">Ieškoti korepetitoriaus</a>
         <a th:href="@{/lessons}" class="btn btn-primary">Vaikų pamokos</a>
         <a th:href="@{/payments}" class="btn btn-outline-primary">Mokėjimai ir paketai</a>
+        <a th:href="@{/learning}" class="btn btn-primary">Vaikų medžiaga ir užduotys</a>
+        <a th:href="@{/learning/progress}" class="btn btn-outline-primary">Vaikų pažanga</a>
         <a th:href="@{/guardian/students}" class="btn btn-outline-primary">Mano mokiniai</a>
     </div>
 
@@ -45,6 +49,9 @@
     <div th:if="${role.name() == 'TUTOR'}" class="d-flex flex-wrap gap-2 mt-3">
         <a th:href="@{/lessons}" class="btn btn-primary">Mano pamokos</a>
         <a th:href="@{/tutor/lessons/new}" class="btn btn-primary">Sukurti pamoką</a>
+        <a th:href="@{/tutor/materials}" class="btn btn-primary">Mokymosi medžiaga</a>
+        <a th:href="@{/tutor/assignments}" class="btn btn-primary">Užduotys ir vertinimas</a>
+        <a th:href="@{/tutor/progress}" class="btn btn-outline-primary">Mokinių pažanga</a>
         <a th:href="@{/tutor/availability}" class="btn btn-outline-primary">Darbo laikas</a>
         <a th:href="@{/tutor/earnings}" class="btn btn-outline-primary">Uždarbis ir išmokos</a>
         <a th:href="@{/tutor/packages}" class="btn btn-outline-primary">Pamokų paketai</a>

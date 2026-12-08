@@ -37,3 +37,6 @@ build/
 
 ### Atsarginės DB kopijos ###
 backups/
+
+### Įkelti mokymosi medžiagos ir darbų failai ###
+uploads/

@@ -32,6 +32,10 @@ public abstract class IntegrationTestBase {
     @Autowired protected PayoutRepository payoutRepository;
     @Autowired protected MessageRepository messageRepository;
     @Autowired protected NotificationRepository notificationRepository;
+    @Autowired protected LearningMaterialRepository learningMaterialRepository;
+    @Autowired protected AssignmentRepository assignmentRepository;
+    @Autowired protected SubmissionRepository submissionRepository;
+    @Autowired protected ProgressNoteRepository progressNoteRepository;
     @Autowired protected ComplaintRepository complaintRepository;
     @Autowired protected AdminActionRepository adminActionRepository;
     @Autowired protected ErrorLogRepository errorLogRepository;
@@ -39,6 +43,11 @@ public abstract class IntegrationTestBase {
 
     @BeforeEach
     void cleanDatabase() {
+
+        submissionRepository.deleteAll();
+        assignmentRepository.deleteAll();
+        learningMaterialRepository.deleteAll();
+        progressNoteRepository.deleteAll();
         complaintRepository.deleteAll();
         adminActionRepository.deleteAll();
         errorLogRepository.deleteAll();
