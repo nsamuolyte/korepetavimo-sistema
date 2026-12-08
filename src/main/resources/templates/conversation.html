@@ -18,7 +18,12 @@
 
     <a th:href="@{/messages}" class="text-decoration-none">← Visi pokalbiai</a>
 
-    <h1 class="h3 mt-3" th:text="|${partner.firstName} ${partner.lastName}|">Pokalbis</h1>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <h1 class="h3 mb-0" th:text="|${partner.firstName} ${partner.lastName}|">Pokalbis</h1>
+        <a th:if="${me.role.name() != 'ADMIN'}"
+           th:href="@{/complaints/new(userId=${partner.id}, category='USER')}"
+           class="link-danger small">Pranešti apie naudotoją</a>
+    </div>
 
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 

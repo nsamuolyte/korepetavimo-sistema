@@ -54,12 +54,16 @@
     <div th:if="${role.name() == 'ADMIN'}" class="d-flex flex-wrap gap-2 mt-3">
         <a th:href="@{/admin/tutors}" class="btn btn-primary">Tvirtinti korepetitorius</a>
         <a th:href="@{/admin/users}" class="btn btn-primary">Valdyti naudotojus</a>
+        <a th:href="@{/admin/complaints}" class="btn btn-primary">Skundai</a>
+        <a th:href="@{/admin/monitoring}" class="btn btn-primary">Sistemos stebėsena</a>
         <a th:href="@{/lessons}" class="btn btn-outline-primary">Visos pamokos</a>
     </div>
 
     <div class="d-flex flex-wrap gap-2 mt-3">
         <a th:href="@{/messages}" class="btn btn-outline-secondary">Žinutės</a>
         <a th:href="@{/notifications}" class="btn btn-outline-secondary">Pranešimai</a>
+        <a th:if="${role.name() != 'ADMIN'}" th:href="@{/complaints}"
+           class="btn btn-outline-secondary">Skundai ir problemos</a>
     </div>
 
     <form th:action="@{/logout}" method="post">
