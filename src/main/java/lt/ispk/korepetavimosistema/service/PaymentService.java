@@ -111,6 +111,17 @@ public class PaymentService {
         LessonPackage pkg = getActivePackage(packageId);
         User student = resolveStudent(actor, studentId);
 
+        // Jei šiam mokiniui šis paketas jau pradėtas pirkti, bet neapmokėtas – tęsiamas tas pats mokėjimas,
+        // kad nesusidarytų keli neapmokėti to paties paketo pirkimai.
+        for (Payment existing : paymentRepository.findByPayerIdOrderByCreatedAtDesc(actor.getId())) {
+            PackagePurchase p = existing.getPackagePurchase();
+            if (existing.getStatus() == PaymentStatus.PENDING && p != null
+                    && p.getLessonPackage().getId().equals(pkg.getId())
+                    && p.getStudent().getId().equals(student.getId())) {
+                return existing;
+            }
+        }
+
         PackagePurchase purchase = new PackagePurchase();
         purchase.setBuyer(actor);
         purchase.setStudent(student);
@@ -309,7 +320,14 @@ public class PaymentService {
         for (PackagePurchase p : packagePurchaseRepository.findByStudentIdOrderByPurchasedAtDesc(user.getId())) {
             unique.putIfAbsent(p.getId(), p);
         }
-        List<PackagePurchase> list = new ArrayList<>(unique.values());
+        // Nepavykę ar nutraukti pirkimai (neaktyvūs ir be laukiančio mokėjimo) nerodomi –
+        // jie matomi mokėjimų istorijoje kaip „Nepavyko“.
+        List<PackagePurchase> list = new ArrayList<>();
+        for (PackagePurchase p : unique.values()) {
+            if (p.isActive() || paymentRepository.existsByPackagePurchaseIdAndStatus(p.getId(), PaymentStatus.PENDING)) {
+                list.add(p);
+            }
+        }
         list.sort(Comparator.comparing(PackagePurchase::getPurchasedAt).reversed());
         return list;
     }
