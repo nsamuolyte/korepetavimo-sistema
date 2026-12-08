@@ -12,7 +12,12 @@ public enum NotificationType {
     PAYMENT("Mokėjimas"),
     PAYOUT("Išmoka"),
     GUARDIAN_LINK("Globos susiejimas"),
-    TUTOR_PROFILE("Korepetitoriaus profilis");
+    TUTOR_PROFILE("Korepetitoriaus profilis"),
+    MATERIAL("Mokymosi medžiaga"),
+    ASSIGNMENT("Nauja užduotis"),
+    SUBMISSION("Pateiktas darbas"),
+    GRADE("Įvertinimas"),
+    PROGRESS("Pažangos įrašas");
 
     private final String label;
 

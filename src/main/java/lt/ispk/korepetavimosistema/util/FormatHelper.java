@@ -41,4 +41,9 @@ public class FormatHelper {
     public String money(BigDecimal amount) {
         return LtFormat.money(amount);
     }
+
+    /** Failo dydis, pvz. „350 KB“ arba „1,2 MB“. */
+    public String fileSize(Long bytes) {
+        return lt.ispk.korepetavimosistema.service.FileStorageService.humanSize(bytes);
+    }
 }

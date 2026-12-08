@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Užduotis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container py-5" style="max-width: 900px;">
+
+    <a th:href="@{/learning(studentId=${assignment.student.id})}" class="text-decoration-none">← Grįžti į mokymosi medžiagą</a>
+
+    <h1 class="mt-4" th:text="${assignment.title}">Užduotis</h1>
+    <p class="text-muted">
+        Korepetitorius: <span th:text="|${assignment.tutor.firstName} ${assignment.tutor.lastName}|">Vardas</span>
+        <th:block th:if="${me.role.name() == 'GUARDIAN'}">
+            · Mokinys: <span th:text="|${assignment.student.firstName} ${assignment.student.lastName}|">Vaikas</span>
+        </th:block>
+        <th:block th:if="${assignment.dueDate != null}">
+            · Atlikti iki <strong th:text="${@fmt.date(assignment.dueDate)}">2026-12-15</strong>
+        </th:block>
+    </p>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">Užduotis</div>
+        <div class="card-body">
+            <p style="white-space: pre-line;"
+               th:text="${assignment.description != null} ? ${assignment.description} : 'Aprašymo nėra.'">Aprašymas</p>
+            <p class="mb-0" th:if="${assignment.material != null}">
+                Medžiaga:
+                <a th:href="@{/files/materials/{id}(id=${assignment.material.id})}"
+                   th:text="${assignment.material.title}">Medžiaga</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== Įvertinimas ===== -->
+    <div class="card shadow-sm mb-4" th:if="${submission != null and submission.graded}">
+        <div class="card-header">Įvertinimas</div>
+        <div class="card-body">
+            <div class="display-6 mb-2" th:text="|${submission.grade}/10|">9/10</div>
+            <p class="mb-0" style="white-space: pre-line;"
+               th:text="${submission.feedback != null} ? ${submission.feedback} : 'Korepetitorius pastabų nepaliko.'">Pastabos</p>
+        </div>
+    </div>
+
+    <!-- ===== Pateiktas darbas ===== -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">Pateiktas darbas</div>
+        <div class="card-body">
+            <div th:if="${submission == null}" class="alert alert-info mb-0">
+                Darbas dar nepateiktas.
+            </div>
+            <th:block th:if="${submission != null}">
+                <p class="text-muted small mb-2">
+                    Pateikta <span th:text="${@fmt.dateTime(submission.submittedAt)}">2026-12-09 18:00</span>
+                </p>
+                <p style="white-space: pre-line;" th:if="${submission.comment}" th:text="${submission.comment}">Atsakymas</p>
+                <p class="mb-0" th:if="${submission.hasFile()}">
+                    Failas:
+                    <a th:href="@{/files/submissions/{id}(id=${submission.id})}"
+                       th:text="${submission.originalFileName}">darbas.pdf</a>
+                </p>
+            </th:block>
+        </div>
+    </div>
+
+    <!-- ===== Pateikimo forma (tik mokiniui, kol neįvertinta) ===== -->
+    <div class="card shadow-sm" th:if="${canSubmit}">
+        <div class="card-header" th:text="${submission == null} ? 'Pateikti darbą' : 'Pakeisti pateiktą darbą'">Pateikti darbą</div>
+        <div class="card-body">
+            <form th:action="@{/learning/assignments/{id}/submit(id=${assignment.id},_csrf=${_csrf.token})}"
+                  method="post" enctype="multipart/form-data" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="comment">Atsakymas arba komentaras</label>
+                    <textarea id="comment" name="comment" class="form-control" rows="4" maxlength="2000"
+                              th:text="${submission != null} ? ${submission.comment} : ''"></textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="file">Failas</label>
+                    <input id="file" type="file" name="file" class="form-control"
+                           accept=".pdf,.txt,.zip,.doc,.docx" data-max-bytes="20971520">
+                    <div class="form-text">
+                        PDF, TXT, ZIP, DOC arba DOCX iki 20 MB. Galima pateikti tekstą, failą arba abu.
+                        <th:block th:if="${submission != null and submission.hasFile()}">
+                            Įkėlus naują failą, ankstesnis bus pakeistas.
+                        </th:block>
+                    </div>
+                    <div class="text-danger small mt-1 d-none file-size-error">Failas per didelis – leidžiama įkelti iki 20 MB.</div>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary"
+                            th:text="${submission == null} ? 'Pateikti' : 'Atnaujinti'">Pateikti</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <p class="small text-muted mt-3" th:if="${me.role.name() == 'STUDENT' and submission != null and submission.graded}">
+        Darbas įvertintas, todėl jo pakeisti nebegalima.
+    </p>
+</div>
+
+<script th:src="@{/js/file-limit.js}"></script>
+</body>
+</html>

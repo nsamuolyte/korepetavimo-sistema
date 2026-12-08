@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
+import org.springframework.core.annotation.Order;
 
 /**
  * Užpildo duomenų bazę demonstraciniais duomenimis (po 3–5 įrašus kiekvienoje lentelėje).
@@ -24,6 +25,7 @@ import java.time.temporal.TemporalAdjusters;
  */
 @Component
 @Profile("!test")
+@Order(1)
 public class DataSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);

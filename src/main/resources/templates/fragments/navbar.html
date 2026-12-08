@@ -26,6 +26,27 @@
                    class="link-light text-decoration-none"
                    th:href="@{/tutor/earnings}">Uždarbis</a>
 
+                <!-- 3 sprintas: mokymosi langai (VIR-FK3) -->
+                <a th:if="${navUser.role.name() == 'TUTOR'}"
+                   class="link-light text-decoration-none"
+                   th:href="@{/tutor/materials}">Mokymosi medžiaga</a>
+
+                <a th:if="${navUser.role.name() == 'TUTOR'}"
+                   class="link-light text-decoration-none"
+                   th:href="@{/tutor/assignments}">Užduotys</a>
+
+                <a th:if="${navUser.role.name() == 'TUTOR'}"
+                   class="link-light text-decoration-none"
+                   th:href="@{/tutor/progress}">Pažanga</a>
+
+                <a th:if="${navUser.role.name() == 'STUDENT' or navUser.role.name() == 'GUARDIAN'}"
+                   class="link-light text-decoration-none"
+                   th:href="@{/learning}">Mokymosi medžiaga</a>
+
+                <a th:if="${navUser.role.name() == 'STUDENT' or navUser.role.name() == 'GUARDIAN'}"
+                   class="link-light text-decoration-none"
+                   th:href="@{/learning/progress}">Pažanga</a>
+
                 <a th:if="${navUser.role.name() == 'STUDENT' or navUser.role.name() == 'GUARDIAN'}"
                    class="link-light text-decoration-none"
                    th:href="@{/payments}">Mokėjimai</a>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Globėjo vaiko pasirinkimas. Įterpiamas: th:replace="~{fragments/student-picker :: picker(@{/learning})}" -->
+<form th:fragment="picker(action)" th:if="${me.role.name() == 'GUARDIAN' and #lists.size(students) > 1}"
+      th:action="${action}" method="get" class="d-flex align-items-center gap-2 mb-4">
+    <label class="form-label mb-0" for="studentPicker">Vaikas</label>
+    <select id="studentPicker" name="studentId" class="form-select" style="max-width: 320px;"
+            onchange="this.form.submit()">
+        <option th:each="s : ${students}" th:value="${s.id}" th:selected="${student != null and s.id == student.id}"
+                th:text="|${s.firstName} ${s.lastName}|">Vaikas</option>
+    </select>
+    <noscript><button type="submit" class="btn btn-sm btn-outline-primary">Rodyti</button></noscript>
+</form>
+
+</body>
+</html>

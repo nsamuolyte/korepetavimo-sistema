@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mokymosi medžiaga</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container py-5">
+
+    <a th:href="@{/dashboard}" class="text-decoration-none">← Grįžti į paskyrą</a>
+
+    <h1 class="mt-4">Mokymosi medžiaga</h1>
+    <p class="text-muted">Įkelkite medžiagą savo mokiniams. Mokinys ir jo globėjai ją matys skiltyje „Mokymosi medžiaga“.</p>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div th:if="${#lists.isEmpty(students)}" class="alert alert-info">
+        Kol kas neturite mokinių. Mokinys atsiras sąraše, kai turėsite su juo bent vieną pamoką.
+    </div>
+
+    <div class="card shadow-sm mb-5" th:unless="${#lists.isEmpty(students)}">
+        <div class="card-header">Įkelti naują medžiagą</div>
+        <div class="card-body">
+            <form th:action="@{/tutor/materials(_csrf=${_csrf.token})}" method="post"
+                  enctype="multipart/form-data" class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label" for="studentId">Mokinys</label>
+                    <select id="studentId" name="studentId" class="form-select" required>
+                        <option value="">Pasirinkite mokinį</option>
+                        <option th:each="s : ${students}" th:value="${s.id}"
+                                th:text="|${s.firstName} ${s.lastName}|">Mokinys</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="title">Pavadinimas</label>
+                    <input id="title" type="text" name="title" class="form-control"
+                           maxlength="200" required placeholder="Pvz. Trupmenų veiksmai – teorija">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="description">Aprašymas</label>
+                    <textarea id="description" name="description" class="form-control" rows="2"
+                              maxlength="2000" placeholder="Neprivaloma"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="file">Failas</label>
+                    <input id="file" type="file" name="file" class="form-control" required
+                           accept=".pdf,.txt,.zip,.doc,.docx" data-max-bytes="20971520">
+                    <div class="form-text">Leidžiami formatai: PDF, TXT, ZIP, DOC, DOCX. Didžiausias dydis – 20 MB.</div>
+                    <div class="text-danger small mt-1 d-none file-size-error">Failas per didelis – leidžiama įkelti iki 20 MB.</div>
+                </div>
+
+                <div class="col-12">
+                    <div class="alert alert-warning mb-2">
+                        Įkelti galima tik teisėtai naudojamą medžiagą: savo sukurtą arba tokią,
+                        kurią turite teisę platinti. Autorių teises pažeidžianti medžiaga gali būti pašalinta.
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="legalConfirmed"
+                               name="legalConfirmed" value="true" required>
+                        <label class="form-check-label" for="legalConfirmed">
+                            Patvirtinu, kad turiu teisę naudoti ir platinti šią medžiagą
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Įkelti medžiagą</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h4>Įkelta medžiaga</h4>
+
+    <div th:if="${#lists.isEmpty(materials)}" class="alert alert-info">
+        Medžiagos dar neįkėlėte.
+    </div>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(materials)}">
+        <table class="table table-bordered bg-white align-middle">
+            <thead class="table-light">
+            <tr>
+                <th>Pavadinimas</th>
+                <th>Mokinys</th>
+                <th>Failas</th>
+                <th>Įkelta</th>
+                <th style="min-width: 220px;">Veiksmai</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${materials}">
+                <td>
+                    <div class="fw-semibold" th:text="${m.title}">Pavadinimas</div>
+                    <div class="small text-muted" th:if="${m.description}" th:text="${m.description}">Aprašymas</div>
+                </td>
+                <td th:text="|${m.student.firstName} ${m.student.lastName}|">Mokinys</td>
+                <td>
+                    <a th:href="@{/files/materials/{id}(id=${m.id})}" th:text="${m.originalFileName}">failas.pdf</a>
+                    <div class="small text-muted" th:text="${@fmt.fileSize(m.sizeBytes)}">120 KB</div>
+                </td>
+                <td th:text="${@fmt.dateTime(m.uploadedAt)}">2026-12-08 10:00</td>
+                <td>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/tutor/materials/{id}/edit(id=${m.id})}"
+                           class="btn btn-sm btn-outline-primary">Redaguoti</a>
+                        <form th:action="@{/tutor/materials/{id}/delete(id=${m.id})}" method="post"
+                              onsubmit="return confirm('Ar tikrai norite pašalinti šią medžiagą?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Pašalinti</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script th:src="@{/js/file-limit.js}"></script>
+</body>
+</html>
