@@ -10,50 +10,122 @@
 </head>
 <body style="background: #eef1f6;">
 
-<div class="container py-5" style="max-width: 520px;">
+<div class="container py-5" style="max-width: 560px;">
 
     <div class="alert alert-warning small">
-        <strong>Testinė aplinka.</strong> Tai išorinės mokėjimų sistemos imitacija –
-        tikri pinigai nenurašomi, kortelės duomenų įvesti nereikia.
+        <strong>Testinė aplinka.</strong> Tai išorinės mokėjimų sistemos imitacija – tikri pinigai
+        nenurašomi. Naudokite žemiau nurodytas testines korteles. Kortelės duomenys tik patikrinami
+        ir niekur nesaugomi.
     </div>
 
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
     <div class="card shadow">
-        <div class="card-header bg-dark text-white">
-            <strong>MockPay</strong> · saugus mokėjimas
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <span><strong>MockPay</strong> · saugus mokėjimas</span>
+            <span class="small">🔒 SSL</span>
         </div>
         <div class="card-body p-4">
             <p class="text-muted mb-1">Gavėjas</p>
-            <p class="fw-semibold">Korepetavimo paslaugų sistema</p>
+            <p class="fw-semibold" th:text="${payment.tutor != null} ? |Korepetavimo paslaugų sistema (${payment.tutor.firstName} ${payment.tutor.lastName})| : 'Korepetavimo paslaugų sistema'">
+                Korepetavimo paslaugų sistema</p>
 
             <p class="text-muted mb-1">Paskirtis</p>
-            <p class="fw-semibold"
-               th:text="|${payment.packagePurchase.lessonPackage.name} – ${payment.packagePurchase.lessonPackage.tutor.firstName} ${payment.packagePurchase.lessonPackage.tutor.lastName}|">
-                5 pamokų paketas</p>
+            <p class="fw-semibold" th:text="${payment.purpose}">5 pamokų paketas</p>
 
             <p class="text-muted mb-1">Transakcijos ID</p>
             <p class="font-monospace" th:text="${payment.externalId}">MOCK-1234</p>
 
-            <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-4">
-                <span>Suma</span>
+            <div class="d-flex justify-content-between align-items-center border-top border-bottom py-3 mb-4">
+                <span>Mokėtina suma</span>
                 <span class="fs-3 fw-bold" th:text="${@fmt.money(payment.amount)}">95,00 €</span>
             </div>
 
-            <div class="d-grid gap-2">
-                <form th:action="@{/payments/{id}/gateway(id=${payment.id})}" method="post">
-                    <input type="hidden" name="approve" value="true">
-                    <button type="submit" class="btn btn-success btn-lg w-100">Patvirtinti mokėjimą</button>
-                </form>
-                <form th:action="@{/payments/{id}/gateway(id=${payment.id})}" method="post">
-                    <input type="hidden" name="approve" value="false">
-                    <button type="submit" class="btn btn-outline-danger w-100">
-                        Imituoti nesėkmingą mokėjimą
-                    </button>
-                </form>
-            </div>
+            <form th:action="@{/payments/{id}/gateway(id=${payment.id})}" method="post"
+                  autocomplete="off" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="cardHolder">Kortelės savininkas</label>
+                    <input id="cardHolder" name="cardHolder" class="form-control" required maxlength="100"
+                           placeholder="Vardenis Pavardenis" th:value="${cardHolder}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="cardNumber">Kortelės numeris</label>
+                    <input id="cardNumber" name="cardNumber" class="form-control font-monospace" required
+                           inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242">
+                </div>
+                <div class="col-6">
+                    <label class="form-label" for="expiry">Galioja iki</label>
+                    <input id="expiry" name="expiry" class="form-control font-monospace" required
+                           inputmode="numeric" maxlength="7" placeholder="MM/YY" th:value="${expiry}">
+                </div>
+                <div class="col-6">
+                    <label class="form-label" for="cvc">CVC</label>
+                    <input id="cvc" name="cvc" class="form-control font-monospace" required
+                           inputmode="numeric" maxlength="3" placeholder="123">
+                </div>
+                <div class="col-12 d-grid">
+                    <button type="submit" class="btn btn-success btn-lg"
+                            th:text="|Mokėti ${@fmt.money(payment.amount)}|">Mokėti 95,00 €</button>
+                </div>
+            </form>
+
+            <form th:action="@{/payments/{id}/gateway(id=${payment.id})}" method="post" class="mt-2 d-grid">
+                <input type="hidden" name="cancel" value="true">
+                <button type="submit" class="btn btn-link text-muted">Atšaukti ir grįžti</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h6>Testinės kortelės</h6>
+            <p class="small text-muted mb-2">
+                Galiojimo data – bet kuri ateities data (pvz. 12/30), CVC – bet kokie 3 skaitmenys.
+                Paspaudus kortelės numerį, jis įrašomas į formą.
+            </p>
+            <table class="table table-sm mb-0">
+                <tbody>
+                <tr th:each="c : ${testCards}">
+                    <td>
+                        <button type="button" class="btn btn-link p-0 font-monospace test-card"
+                                th:attr="data-number=${c[0]}" th:text="${c[0]}">4242 4242 4242 4242</button>
+                    </td>
+                    <td class="small" th:text="${c[1]}">Sėkmingas mokėjimas</td>
+                </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
 </div>
+
+<script>
+    (function () {
+        var number = document.getElementById('cardNumber');
+        var expiry = document.getElementById('expiry');
+        var cvc = document.getElementById('cvc');
+
+        number.addEventListener('input', function () {
+            var digits = number.value.replace(/\D/g, '').slice(0, 19);
+            number.value = digits.replace(/(.{4})/g, '$1 ').trim();
+        });
+        expiry.addEventListener('input', function () {
+            var d = expiry.value.replace(/\D/g, '').slice(0, 4);
+            expiry.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+        });
+        cvc.addEventListener('input', function () {
+            cvc.value = cvc.value.replace(/\D/g, '').slice(0, 3);
+        });
+        document.querySelectorAll('.test-card').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                number.value = btn.dataset.number;
+                if (!expiry.value) expiry.value = '12/30';
+                if (!cvc.value) cvc.value = '123';
+                document.getElementById('cardHolder').focus();
+            });
+        });
+    })();
+</script>
 
 </body>
 </html>

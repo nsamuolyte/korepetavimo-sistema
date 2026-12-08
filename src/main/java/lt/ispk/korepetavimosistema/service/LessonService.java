@@ -36,6 +36,7 @@ public class LessonService {
     private final PackagePurchaseRepository packagePurchaseRepository;
     private final AvailabilityService availabilityService;
     private final NotificationService notificationService;
+    private final PaymentRepository paymentRepository;
 
     public LessonService(LessonRepository lessonRepository,
                          UserRepository userRepository,
@@ -43,7 +44,8 @@ public class LessonService {
                          GuardianStudentRepository guardianStudentRepository,
                          PackagePurchaseRepository packagePurchaseRepository,
                          AvailabilityService availabilityService,
-                         NotificationService notificationService) {
+                         NotificationService notificationService,
+                         PaymentRepository paymentRepository) {
         this.lessonRepository = lessonRepository;
         this.userRepository = userRepository;
         this.tutorProfileRepository = tutorProfileRepository;
@@ -51,6 +53,7 @@ public class LessonService {
         this.packagePurchaseRepository = packagePurchaseRepository;
         this.availabilityService = availabilityService;
         this.notificationService = notificationService;
+        this.paymentRepository = paymentRepository;
     }
 
     // ======================= Rezervavimas =======================
@@ -256,11 +259,21 @@ public class LessonService {
             packagePurchaseRepository.save(purchase);
         }
 
+        // Atskirai apmokėtos pamokos mokėjimas grąžinamas (imitacija).
+        String refund = "";
+        if (lesson.getPaidAt() != null) {
+            for (Payment paid : paymentRepository.findByLessonIdAndStatus(lesson.getId(), PaymentStatus.SUCCEEDED)) {
+                paid.setStatus(PaymentStatus.REFUNDED);
+                paymentRepository.save(paid);
+                refund = " Sumokėti " + LtFormat.money(paid.getAmount()) + " grąžinti.";
+            }
+        }
+
         lessonRepository.save(lesson);
 
         notifyParticipants(lesson, actor, NotificationType.LESSON_CANCELLED,
                 fullName(actor) + " atšaukė pamoką " + LtFormat.dateTime(lesson.getStartTime())
-                        + " (" + lesson.getSubject() + ").");
+                        + " (" + lesson.getSubject() + ")." + refund);
         return lesson;
     }
 

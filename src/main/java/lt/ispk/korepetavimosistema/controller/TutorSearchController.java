@@ -4,6 +4,7 @@ import lt.ispk.korepetavimosistema.model.TutorProfile;
 import lt.ispk.korepetavimosistema.repository.LessonPackageRepository;
 import lt.ispk.korepetavimosistema.repository.TutorProfileRepository;
 import lt.ispk.korepetavimosistema.service.AvailabilityService;
+import lt.ispk.korepetavimosistema.service.PackageOffer;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import org.springframework.http.HttpStatus;
@@ -91,8 +92,10 @@ public class TutorSearchController {
                         || a.getAuthority().equals("ROLE_GUARDIAN"));
 
         model.addAttribute("tutor", tutor);
-        model.addAttribute("packages",
-                lessonPackageRepository.findByTutorIdAndActiveTrueOrderByPriceAsc(tutor.getUser().getId()));
+        var packages = lessonPackageRepository.findByTutorIdAndActiveTrueOrderByPriceAsc(tutor.getUser().getId());
+        model.addAttribute("packages", packages);
+        // Ar apsimoka paketas – palyginimas su atskiromis pamokomis
+        model.addAttribute("offers", PackageOffer.compare(packages, tutor.getHourlyRate()));
         model.addAttribute("loggedIn", loggedIn);
         model.addAttribute("canBook", canBook);
 

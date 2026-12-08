@@ -6,7 +6,8 @@ package lt.ispk.korepetavimosistema.model;
 public enum PaymentStatus {
     PENDING("Laukiama patvirtinimo"),
     SUCCEEDED("Apmokėta"),
-    FAILED("Nepavyko");
+    FAILED("Nepavyko"),
+    REFUNDED("Grąžinta");
 
     private final String label;
 

@@ -70,8 +70,14 @@
                     <span th:if="${l.packagePurchase != null}"
                           class="badge bg-info text-dark"
                           th:title="|Nurašyta iš paketo „${l.packagePurchase.lessonPackage.name}“|">iš paketo</span>
-                    <span th:if="${l.packagePurchase == null}"
-                          class="badge bg-light text-dark border">atskirai</span>
+                    <span th:if="${l.packagePurchase == null and l.paidAt != null}"
+                          class="badge bg-success">apmokėta</span>
+                    <span th:if="${l.paymentDue}"
+                          class="badge bg-warning text-dark">neapmokėta</span>
+                    <form th:if="${l.paymentDue and (me.role.name() == 'STUDENT' or me.role.name() == 'GUARDIAN')}"
+                          th:action="@{/payments/lesson/{id}(id=${l.id})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-link p-0 ms-1">Apmokėti</button>
+                    </form>
                 </td>
                 <td>
                     <span th:if="${l.status.name() == 'SCHEDULED'}"
@@ -178,6 +184,10 @@
                     <span th:text="${@fmt.money(l.price)}">20,00 €</span>
                     <span th:if="${l.packagePurchase != null}"
                           class="badge bg-info text-dark">iš paketo</span>
+                    <span th:if="${l.packagePurchase == null and l.paidAt != null}"
+                          class="badge bg-success">apmokėta</span>
+                    <span th:if="${l.paymentDue}"
+                          class="badge bg-warning text-dark">neapmokėta</span>
                 </td>
                 <td>
                     <span th:switch="${l.status.name()}">

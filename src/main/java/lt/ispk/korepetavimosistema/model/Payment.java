@@ -2,11 +2,13 @@ package lt.ispk.korepetavimosistema.model;
 
 import jakarta.persistence.*;
 
+import lt.ispk.korepetavimosistema.util.LtFormat;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Mokėjimas už pamokų paketą (US-M09, US-T08, FR-24–FR-26).
+ * Mokėjimas už pamokų paketą arba atskirai rezervuotą pamoką (US-M09, US-T08, FR-24–FR-26).
  * Kortelės duomenys nesaugomi (NFR-A5) – saugomas tik išorinės sistemos ID.
  */
 @Entity
@@ -21,9 +23,15 @@ public class Payment {
     @JoinColumn(name = "payer_id", nullable = false)
     private User payer;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "package_purchase_id", nullable = false)
+    /** Apmokamas paketo pirkimas (jei mokama už paketą). */
+    @ManyToOne
+    @JoinColumn(name = "package_purchase_id")
     private PackagePurchase packagePurchase;
+
+    /** Apmokama pamoka (jei mokama už atskirai rezervuotą pamoką). */
+    @ManyToOne
+    @JoinColumn(name = "lesson_id")
+    private Lesson lesson;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
@@ -59,6 +67,36 @@ public class Payment {
 
     public void setPackagePurchase(PackagePurchase packagePurchase) {
         this.packagePurchase = packagePurchase;
+    }
+
+    public Lesson getLesson() {
+        return lesson;
+    }
+
+    public void setLesson(Lesson lesson) {
+        this.lesson = lesson;
+    }
+
+    /** Mokėjimo paskirtis, rodoma istorijoje ir mokėjimo lange. */
+    public String getPurpose() {
+        if (lesson != null) {
+            return "Pamoka: " + lesson.getSubject() + ", "
+                    + LtFormat.dateTime(lesson.getStartTime())
+                    + " (" + lesson.getStudent().getFirstName() + ")";
+        }
+        if (packagePurchase != null) {
+            return packagePurchase.getLessonPackage().getName()
+                    + " (" + packagePurchase.getStudent().getFirstName() + ")";
+        }
+        return "Mokėjimas";
+    }
+
+    /** Korepetitorius, kuriam skirtas mokėjimas. */
+    public User getTutor() {
+        if (lesson != null) {
+            return lesson.getTutor();
+        }
+        return packagePurchase == null ? null : packagePurchase.getLessonPackage().getTutor();
     }
 
     public BigDecimal getAmount() {

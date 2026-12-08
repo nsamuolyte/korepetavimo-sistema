@@ -16,15 +16,56 @@
 
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h1 class="mb-0">Mokėjimai</h1>
-        <a th:href="@{/tutors}" class="btn btn-primary">Pirkti pamokų paketą</a>
+        <a th:href="@{/tutors}" class="btn btn-outline-primary">Ieškoti korepetitorių</a>
     </div>
-    <p class="text-muted">Paketus galima įsigyti korepetitoriaus profilio puslapyje.</p>
 
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
-    <!-- ===== Paketai ===== -->
-    <h4 class="mt-4">Pamokų paketai</h4>
+    <!-- ===== Neapmokėtos pamokos ===== -->
+    <th:block th:if="${!#lists.isEmpty(unpaidLessons)}">
+        <h4 class="mt-4" id="neapmoketos">Neapmokėtos pamokos</h4>
+        <p class="text-muted small">Pamokos, rezervuotos mokant atskirai (ne iš paketo).</p>
+        <div class="table-responsive">
+            <table class="table table-bordered bg-white align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Data ir laikas</th>
+                    <th>Dalykas</th>
+                    <th>Korepetitorius</th>
+                    <th th:if="${me.role.name() == 'GUARDIAN'}">Mokinys</th>
+                    <th>Kaina</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${unpaidLessons}">
+                    <td th:text="${@fmt.dateTime(l.startTime)}">2026-12-10 15:00</td>
+                    <td th:text="${l.subject}">Matematika</td>
+                    <td th:text="|${l.tutor.firstName} ${l.tutor.lastName}|">Korepetitorius</td>
+                    <td th:if="${me.role.name() == 'GUARDIAN'}"
+                        th:text="|${l.student.firstName} ${l.student.lastName}|">Vaikas</td>
+                    <td class="fw-semibold" th:text="${@fmt.money(l.price)}">20,00 €</td>
+                    <td>
+                        <form th:action="@{/payments/lesson/{id}(id=${l.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-primary">Apmokėti</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th th:colspan="${me.role.name() == 'GUARDIAN'} ? 4 : 3" class="text-end">Iš viso:</th>
+                    <th th:text="${@fmt.money(unpaidTotal)}">40,00 €</th>
+                    <th></th>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </th:block>
+
+    <!-- ===== Mano paketai ===== -->
+    <h4 class="mt-4">Mano pamokų paketai</h4>
 
     <div th:if="${#lists.isEmpty(purchases)}" class="alert alert-info">Įsigytų paketų nėra.</div>
 
@@ -50,11 +91,62 @@
                 <td>
                     <span th:if="${p.active and p.remainingLessons > 0}" class="badge bg-success">Aktyvus</span>
                     <span th:if="${p.active and p.remainingLessons == 0}" class="badge bg-secondary">Išnaudotas</span>
-                    <span th:unless="${p.active}" class="badge bg-warning">Neapmokėtas</span>
+                    <th:block th:unless="${p.active}">
+                        <span class="badge bg-warning text-dark">Neapmokėtas</span>
+                        <a th:if="${pendingByPurchase.containsKey(p.id)}"
+                           th:href="@{/payments/{id}/gateway(id=${pendingByPurchase.get(p.id)})}"
+                           class="btn btn-sm btn-primary ms-1">Apmokėti</a>
+                        <a th:unless="${pendingByPurchase.containsKey(p.id)}"
+                           th:href="@{/payments/checkout/{id}(id=${p.lessonPackage.id})}"
+                           class="btn btn-sm btn-outline-primary ms-1">Pirkti iš naujo</a>
+                    </th:block>
                 </td>
             </tr>
             </tbody>
         </table>
+    </div>
+
+    <!-- ===== Paketų pasiūlymai ===== -->
+    <th:block th:if="${!#lists.isEmpty(tutorOffers)}">
+        <h4 class="mt-5" id="pirkti">Pirkti pamokų paketą</h4>
+        <p class="text-muted small">Jūsų korepetitorių paketai. Paketo pamokos pigesnės nei perkant po vieną.</p>
+
+        <div class="card shadow-sm mb-3" th:each="t : ${tutorOffers}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <strong th:text="|${t.profile.user.firstName} ${t.profile.user.lastName}|">Korepetitorius</strong>
+                    <span class="text-muted small"
+                          th:text="|· ${t.profile.subjectsDisplay} · ${@fmt.money(t.profile.hourlyRate)}/val.|"></span>
+                </span>
+                <a th:href="@{/tutors/{id}(id=${t.profile.id})} + '#paketai'" class="small">Palyginti išsamiau</a>
+            </div>
+            <div class="list-group list-group-flush">
+                <div class="list-group-item d-flex justify-content-between align-items-center gap-3"
+                     th:each="o : ${t.offers}">
+                    <div>
+                        <div class="fw-semibold">
+                            <span th:text="${o.lessonPackage.name}">5 pamokų paketas</span>
+                            <span th:if="${o.best}" class="badge bg-success ms-1">Geriausias pasiūlymas</span>
+                        </div>
+                        <div class="small text-muted"
+                             th:text="|${o.lessonPackage.lessonCount} pamokos · ${@fmt.money(o.perLesson)} už pamoką vietoj ${@fmt.money(o.singlePrice)}|"></div>
+                        <div class="small" th:classappend="${o.worthIt} ? 'text-success' : 'text-danger'"
+                             th:text="${o.worthIt} ? |Sutaupote ${@fmt.money(o.savings)} (${o.savingsPercent} %). ${o.verdict}| : ${o.verdict}"></div>
+                    </div>
+                    <div class="text-end text-nowrap">
+                        <div class="fw-bold" th:text="${@fmt.money(o.lessonPackage.price)}">95,00 €</div>
+                        <a th:href="@{/payments/checkout/{id}(id=${o.lessonPackage.id})}"
+                           class="btn btn-sm btn-primary mt-1">Pirkti</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <div th:if="${#lists.isEmpty(tutorOffers) and (me.role.name() == 'STUDENT' or me.role.name() == 'GUARDIAN')}"
+         class="alert alert-secondary mt-4">
+        Pamokų paketus galite įsigyti korepetitoriaus profilio puslapyje.
+        <a th:href="@{/tutors}">Ieškoti korepetitorių</a>.
     </div>
 
     <!-- ===== Mokėjimų istorija ===== -->
@@ -76,12 +168,13 @@
             <tbody>
             <tr th:each="pay : ${payments}">
                 <td th:text="${@fmt.dateTime(pay.createdAt)}"></td>
-                <td th:text="|${pay.packagePurchase.lessonPackage.name} (${pay.packagePurchase.student.firstName})|"></td>
+                <td th:text="${pay.purpose}">5 pamokų paketas (Lukas)</td>
                 <td th:text="${@fmt.money(pay.amount)}">95,00 €</td>
                 <td class="font-monospace small" th:text="${pay.externalId}"></td>
                 <td th:switch="${pay.status.name()}">
                     <span th:case="'SUCCEEDED'" class="badge bg-success" th:text="${pay.status.label}"></span>
                     <span th:case="'FAILED'" class="badge bg-danger" th:text="${pay.status.label}"></span>
+                    <span th:case="'REFUNDED'" class="badge bg-secondary" th:text="${pay.status.label}"></span>
                     <span th:case="*">
                         <span class="badge bg-warning text-dark" th:text="${pay.status.label}"></span>
                         <a th:href="@{/payments/{id}/gateway(id=${pay.id})}" class="small ms-1">Tęsti</a>

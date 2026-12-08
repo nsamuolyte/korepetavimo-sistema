@@ -134,14 +134,18 @@ public class LessonController {
         try {
             Lesson lesson = lessonService.book(user, profile.getUser().getId(), studentId,
                     parse(start), minutes, subject, !"SINGLE".equals(payWith));
-            String payment = lesson.getPackagePurchase() != null
-                    ? " Nurašyta iš paketo „" + lesson.getPackagePurchase().getLessonPackage().getName()
-                            + "“, liko pamokų: " + lesson.getPackagePurchase().getRemainingLessons() + "."
-                    : " Pamoka mokama atskirai: " + LtFormat.money(lesson.getPrice()) + ".";
-            redirect.addFlashAttribute("success", "Pamoka rezervuota: "
-                    + LtFormat.dateTime(lesson.getStartTime()) + ", "
-                    + lesson.getSubject() + "." + payment);
-            return "redirect:/lessons";
+            String booked = "Pamoka rezervuota: " + LtFormat.dateTime(lesson.getStartTime()) + ", "
+                    + lesson.getSubject() + ".";
+            if (lesson.getPackagePurchase() != null) {
+                redirect.addFlashAttribute("success", booked + " Nurašyta iš paketo „"
+                        + lesson.getPackagePurchase().getLessonPackage().getName()
+                        + "“, liko pamokų: " + lesson.getPackagePurchase().getRemainingLessons() + ".");
+                return "redirect:/lessons";
+            }
+            // Atskirai mokama pamoka – iškart rodome, kur ją apmokėti
+            redirect.addFlashAttribute("success", booked + " Kaina " + LtFormat.money(lesson.getPrice())
+                    + " – pamoką galite apmokėti dabar (žemiau) arba vėliau.");
+            return "redirect:/payments#neapmoketos";
         } catch (BookingException e) {
             redirect.addFlashAttribute("error", e.getMessage());
             return "redirect:/lessons/book/" + profileId + "?minutes=" + minutes;

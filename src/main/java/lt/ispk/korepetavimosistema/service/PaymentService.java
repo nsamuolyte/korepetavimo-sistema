@@ -5,20 +5,23 @@ import lt.ispk.korepetavimosistema.payment.PaymentGateway;
 import lt.ispk.korepetavimosistema.repository.LessonPackageRepository;
 import lt.ispk.korepetavimosistema.repository.PackagePurchaseRepository;
 import lt.ispk.korepetavimosistema.repository.PaymentRepository;
+import lt.ispk.korepetavimosistema.repository.TutorProfileRepository;
 import lt.ispk.korepetavimosistema.util.LtFormat;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
- * Pamokų paketai ir jų apmokėjimas (US-M09, US-T08, FR-23–FR-26).
+ * Pamokų paketai, jų ir atskirai rezervuotų pamokų apmokėjimas (US-M09, US-T08, FR-23–FR-26).
  * Paketas aktyvuojamas tik gavus mokėjimų sistemos patvirtinimą (NFR-R2),
  * būsenų pakeitimai vykdomi vienoje transakcijoje (NFR-P2).
  */
@@ -31,19 +34,22 @@ public class PaymentService {
     private final PaymentGateway paymentGateway;
     private final LessonService lessonService;
     private final NotificationService notificationService;
+    private final TutorProfileRepository tutorProfileRepository;
 
     public PaymentService(LessonPackageRepository lessonPackageRepository,
                           PackagePurchaseRepository packagePurchaseRepository,
                           PaymentRepository paymentRepository,
                           PaymentGateway paymentGateway,
                           LessonService lessonService,
-                          NotificationService notificationService) {
+                          NotificationService notificationService,
+                          TutorProfileRepository tutorProfileRepository) {
         this.lessonPackageRepository = lessonPackageRepository;
         this.packagePurchaseRepository = packagePurchaseRepository;
         this.paymentRepository = paymentRepository;
         this.paymentGateway = paymentGateway;
         this.lessonService = lessonService;
         this.notificationService = notificationService;
+        this.tutorProfileRepository = tutorProfileRepository;
     }
 
     // ======================= Paketai =======================
@@ -125,7 +131,44 @@ public class PaymentService {
     }
 
     /**
-     * 2 žingsnis: mokėjimų sistemos atsakymas. Paketas aktyvuojamas tik sėkmės atveju.
+     * Atskirai (ne iš paketo) rezervuotos pamokos apmokėjimo pradžia: sukuriamas PENDING mokėjimas.
+     * Jei šiai pamokai jau yra nebaigtas to paties mokėtojo mokėjimas – grąžinamas jis.
+     */
+    @Transactional
+    public Payment startLessonCheckout(User actor, Long lessonId) {
+        if (actor.getRole() != UserRole.STUDENT && actor.getRole() != UserRole.GUARDIAN) {
+            throw new BookingException("Apmokėti pamoką gali mokinys arba jo globėjas.");
+        }
+        Lesson lesson = lessonService.getForUser(actor, lessonId);
+        if (lesson.getPackagePurchase() != null) {
+            throw new BookingException("Ši pamoka jau apmokėta paketu.");
+        }
+        if (lesson.getPaidAt() != null) {
+            throw new BookingException("Ši pamoka jau apmokėta.");
+        }
+        if (lesson.getStatus() == LessonStatus.CANCELLED) {
+            throw new BookingException("Atšauktos pamokos apmokėti nereikia.");
+        }
+
+        for (Payment pending : paymentRepository.findByLessonIdAndStatus(lessonId, PaymentStatus.PENDING)) {
+            if (pending.getPayer().getId().equals(actor.getId())) {
+                return pending;
+            }
+        }
+
+        Payment payment = new Payment();
+        payment.setPayer(actor);
+        payment.setLesson(lesson);
+        payment.setAmount(lesson.getPrice());
+        payment.setStatus(PaymentStatus.PENDING);
+        payment.setExternalId(paymentGateway.createSession(lesson.getPrice(),
+                "Pamoka: " + lesson.getSubject() + " – " + LessonService.fullName(lesson.getTutor())));
+        return paymentRepository.save(payment);
+    }
+
+    /**
+     * 2 žingsnis: mokėjimų sistemos atsakymas. Paketas aktyvuojamas (arba pamoka pažymima apmokėta)
+     * tik sėkmės atveju.
      */
     @Transactional
     public Payment completeCheckout(User actor, Long paymentId, boolean approvedByUser) {
@@ -137,6 +180,10 @@ public class PaymentService {
 
         PaymentGateway.PaymentResult result =
                 paymentGateway.confirm(payment.getExternalId(), approvedByUser);
+
+        if (payment.getLesson() != null) {
+            return completeLessonPayment(actor, payment, result);
+        }
 
         PackagePurchase purchase = payment.getPackagePurchase();
         LessonPackage pkg = purchase.getLessonPackage();
@@ -162,6 +209,62 @@ public class PaymentService {
         }
 
         return paymentRepository.save(payment);
+    }
+
+    private Payment completeLessonPayment(User actor, Payment payment, PaymentGateway.PaymentResult result) {
+        Lesson lesson = payment.getLesson();
+        String amount = LtFormat.money(payment.getAmount());
+        String what = "pamoką „" + lesson.getSubject() + "“ " + LtFormat.dateTime(lesson.getStartTime());
+
+        if (result.success()) {
+            payment.setStatus(PaymentStatus.SUCCEEDED);
+            lesson.setPaidAt(LocalDateTime.now());
+            notificationService.notify(actor, NotificationType.PAYMENT,
+                    "Mokėjimas " + amount + " už " + what + " sėkmingas.", "/payments");
+            notificationService.notify(lesson.getTutor(), NotificationType.PAYMENT,
+                    LessonService.fullName(actor) + " apmokėjo " + what + " (" + amount + ").",
+                    "/tutor/earnings");
+        } else {
+            payment.setStatus(PaymentStatus.FAILED);
+            notificationService.notify(actor, NotificationType.PAYMENT,
+                    "Mokėjimas " + amount + " už " + what + " nepavyko: " + result.message(), "/payments");
+        }
+        return paymentRepository.save(payment);
+    }
+
+    /** Neapmokėtos atskirai rezervuotos pamokos: mokiniui – jo, globėjui – vaikų. */
+    public List<Lesson> unpaidLessons(User user) {
+        if (user.getRole() != UserRole.STUDENT && user.getRole() != UserRole.GUARDIAN) {
+            return List.of();
+        }
+        return lessonService.lessonsFor(user).stream()
+                .filter(Lesson::isPaymentDue)
+                .toList();
+    }
+
+    /** Suma, kurią reikia sumokėti už neapmokėtas pamokas. */
+    public BigDecimal unpaidTotal(List<Lesson> lessons) {
+        return lessons.stream().map(Lesson::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /**
+     * Paketų pasiūlymai iš korepetitorių, pas kuriuos mokinys (ar globėjo vaikai) jau turi pamokų,
+     * su palyginimu „ar apsimoka“.
+     */
+    public List<TutorOffers> offersForMyTutors(User user) {
+        if (user.getRole() != UserRole.STUDENT && user.getRole() != UserRole.GUARDIAN) {
+            return List.of();
+        }
+        return lessonService.lessonsFor(user).stream()
+                .map(l -> l.getTutor().getId())
+                .distinct()
+                .map(tutorId -> tutorProfileRepository.findByUserId(tutorId).orElse(null))
+                .filter(Objects::nonNull)
+                .filter(p -> p.isApproved() && p.getUser().isActive())
+                .map(p -> new TutorOffers(p, PackageOffer.compare(activePackages(p.getUser().getId()),
+                        p.getHourlyRate())))
+                .filter(t -> !t.getOffers().isEmpty())
+                .toList();
     }
 
     public Payment getForPayer(User actor, Long paymentId) {

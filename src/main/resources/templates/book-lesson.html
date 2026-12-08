@@ -136,7 +136,10 @@
                             <label class="form-check-label w-100" th:for="|pay-single-${os.index}|">
                                 <span class="fw-semibold">Mokėti už šią pamoką atskirai</span>
                                 <span class="badge bg-secondary ms-1" th:text="${@fmt.money(price)}">20,00 €</span>
-                                <div class="small text-muted">Paketo pamokos lieka nepanaudotos.</div>
+                                <div class="small text-muted">
+                                    Pamoką apmokėsite kortele iškart po rezervacijos (arba vėliau).
+                                    Paketo pamokos lieka nepanaudotos.
+                                </div>
                             </label>
                         </div>
                     </th:block>
@@ -147,13 +150,15 @@
                         <div class="alert alert-secondary mb-0">
                             Aktyvaus šio korepetitoriaus pamokų paketo nėra – pamoka mokama atskirai:
                             <strong th:text="${@fmt.money(price)}">20,00 €</strong>.
+                            Apmokėti kortele galėsite iškart po rezervacijos arba vėliau puslapyje „Mokėjimai“.
                             <th:block th:with="bestOffer=${offers.^[best]}">
                                 <div th:if="${bestOffer != null}" class="small mt-1">
                                     Su paketu „<span th:text="${bestOffer.lessonPackage.name}">5 pamokų paketas</span>“
                                     viena pamoka kainuotų
                                     <strong th:text="${@fmt.money(bestOffer.perLesson)}">19,00 €</strong>
                                     (<span th:text="|${bestOffer.savingsPercent} %|">5 %</span> pigiau).
-                                    <a th:href="@{/tutors/{id}(id=${profile.id})} + '#paketai'">Peržiūrėti paketus</a>
+                                    <a th:href="@{/payments/checkout/{id}(id=${bestOffer.lessonPackage.id})}"
+                                       class="btn btn-sm btn-outline-primary ms-1">Pirkti paketą</a>
                                 </div>
                             </th:block>
                         </div>

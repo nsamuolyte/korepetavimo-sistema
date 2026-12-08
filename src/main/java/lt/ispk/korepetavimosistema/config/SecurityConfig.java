@@ -74,6 +74,7 @@ public class SecurityConfig {
                 .requestMatchers("/lessons/book/**").hasAnyRole("STUDENT", "GUARDIAN")
                 // Pirkti paketus gali mokiniai ir globėjai (US-M09, US-T08).
                 .requestMatchers("/payments/checkout/**").hasAnyRole("STUDENT", "GUARDIAN")
+                .requestMatchers("/payments/lesson/**").hasAnyRole("STUDENT", "GUARDIAN")
                 .anyRequest().authenticated()
         );
 
