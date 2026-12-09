@@ -2,13 +2,16 @@
 <html lang="lt" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <script th:src="@{/js/theme-switch.js}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mokėjimų sistema (imitacija)</title>
+    <title>Mokėjimų sistema (imitacija) | Korepkes</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
     <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/images/brand/favicon.png}">
+    <link rel="apple-touch-icon" th:href="@{/images/brand/app-icon.png}">
 </head>
-<body style="background: #eef1f6;">
+<body class="bg-light">
 
 <div class="container py-5" style="max-width: 560px;">
 
@@ -23,12 +26,12 @@
     <div class="card shadow">
         <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
             <span><strong>MockPay</strong> · saugus mokėjimas</span>
-            <span class="small">🔒 SSL</span>
+            <div class="d-flex align-items-center gap-2"><span class="small">🔒 SSL</span><div th:replace="~{fragments/theme-switch :: switch}"></div></div>
         </div>
         <div class="card-body p-4">
             <p class="text-muted mb-1">Gavėjas</p>
-            <p class="fw-semibold" th:text="${payment.tutor != null} ? |Korepetavimo paslaugų sistema (${payment.tutor.firstName} ${payment.tutor.lastName})| : 'Korepetavimo paslaugų sistema'">
-                Korepetavimo paslaugų sistema</p>
+            <p class="fw-semibold" th:text="${payment.tutor != null} ? |Korepkes (${payment.tutor.firstName} ${payment.tutor.lastName})| : 'Korepkes'">
+                Korepkes</p>
 
             <p class="text-muted mb-1">Paskirtis</p>
             <p class="fw-semibold" th:text="${payment.purpose}">5 pamokų paketas</p>
@@ -127,5 +130,6 @@
     })();
 </script>
 
+<div class="korepkes-footer-slot" th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

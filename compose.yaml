@@ -1,18 +1,23 @@
+name: ${DB_STACK_NAME:?Run setup.cmd first to initialize the isolated local database}
+
 services:
   postgres:
     image: pgvector/pgvector:0.8.7-pg17-trixie
-    container_name: korepetavimo-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
     ports:
-      - "127.0.0.1:5433:5432"
+      - target: 5432
+        host_ip: 127.0.0.1
+        protocol: tcp
+        published: "0"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "PGPASSWORD=$${POSTGRES_PASSWORD} psql -w -h postgres -U $${POSTGRES_USER} -d $${POSTGRES_DB} -Atqc 'SELECT 1' >/dev/null"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -20,7 +25,6 @@ services:
   # Atsarginės kopijos (NFR-P3): pg_dump kas 24 val. į ./backups, senesnės nei 7 d. trinamos
   db-backup:
     image: pgvector/pgvector:0.8.7-pg17-trixie
-    container_name: korepetavimo-db-backup
     restart: unless-stopped
     depends_on:
       postgres:

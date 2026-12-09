@@ -12,6 +12,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 
     List<Submission> findByAssignmentIdIn(Collection<Long> assignmentIds);
 
+    List<Submission> findByAssignmentStudentIdAndStudentId(Long assignmentStudentId, Long studentId);
+
     /** Mokinio įvertinti darbai, naujausi viršuje (US-M07, US-T06). */
     List<Submission> findByAssignmentStudentIdAndGradeIsNotNullOrderByGradedAtDesc(Long studentId);
 }

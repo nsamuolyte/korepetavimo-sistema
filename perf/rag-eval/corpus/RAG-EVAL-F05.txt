@@ -1,0 +1,6 @@
+Fizika. Optika.
+Šviesos kritimo kampas lygus atspindžio kampui, abu matuojami nuo statmens paviršiui.
+Šviesa lūžta dėl skirtingo jos sklidimo greičio skirtingose terpėse.
+Vakuume šviesos greitis yra 299 792 458 metrų per sekundę.
+Glaudžiamasis lęšis lygiagrečius spindulius sutelkia židinyje.
+Lęšio optinė galia matuojama dioptrijomis, lygiavertėmis atvirkštiniam metrui.

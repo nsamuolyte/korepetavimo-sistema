@@ -6,9 +6,9 @@ import lt.ispk.korepetavimosistema.model.ComplaintStatus;
 import lt.ispk.korepetavimosistema.model.User;
 import lt.ispk.korepetavimosistema.repository.ComplaintRepository;
 import lt.ispk.korepetavimosistema.repository.UserRepository;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.context.annotation.Profile;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +20,8 @@ import java.time.LocalDateTime;
  */
 @Component
 @Profile("!test")
-public class AdminDemoSeeder {
+@Order(3)
+public class AdminDemoSeeder implements CommandLineRunner {
 
     private static final int DAYS_AGO_OLD = 5;
     private static final int DAYS_AGO_MID = 3;
@@ -34,9 +35,9 @@ public class AdminDemoSeeder {
         this.userRepository = userRepository;
     }
 
-    @EventListener(ApplicationReadyEvent.class)
+    @Override
     @Transactional
-    public void seed() {
+    public void run(String... args) {
         if (complaintRepository.count() > 0) {
             return;
         }

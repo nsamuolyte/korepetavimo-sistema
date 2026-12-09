@@ -67,6 +67,16 @@ public class ErrorLogService {
         return errorLogRepository.save(log);
     }
 
+    /** DI tiekėjo klaidos: be užklausų, dokumentų, API atsakymų ir raktų. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    public void recordAiFailure(String component, String type) {
+        ErrorLog log = new ErrorLog();
+        log.setType(cut(type, MAX_SHORT));
+        log.setComponent(cut(component, MAX_SHORT));
+        log.setMessage("DI operacija nepavyko. Techninės detalės neįtraukiamos dėl privatumo.");
+        errorLogRepository.save(log);
+    }
+
     public List<ErrorLog> list(String type) {
         return type == null || type.isBlank()
                 ? errorLogRepository.findTop100ByOrderByOccurredAtDesc()

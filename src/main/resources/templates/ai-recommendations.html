@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <script th:src="@{/js/theme-switch.js}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DI korepetitorių rekomendacijos | Korepkes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/images/brand/favicon.png}">
+    <link rel="apple-touch-icon" th:href="@{/images/brand/app-icon.png}">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container py-5">
+    <a th:href="@{/tutors}" class="text-decoration-none">← Į korepetitorių paiešką</a>
+    <h1 class="mt-4">DI korepetitorių rekomendacijos</h1>
+    <p class="text-muted">Nurodykite savo poreikius. DI palygins patvirtintus, jūsų biudžetą atitinkančius korepetitorius, turinčius suderinamų laisvų laikų. DI įvertins, kaip kandidatų mokymo metodai atitinka jūsų tikslus, ir paaiškins pasirinkimą. Jei informacijos trūksta, pateiksime tik patikimus sistemos kriterijus.</p>
+    <div th:if="${aiError}" class="alert alert-danger" role="alert" th:text="${aiError}"></div>
+    <div th:if="${#lists.isEmpty(students)}" class="alert alert-info">Pirmiausia susiekite vaiko paskyrą. <a th:href="@{/guardian/students}">Susieti</a></div>
+    <form th:unless="${#lists.isEmpty(students)}" th:action="@{/ai/recommendations}" method="post" class="card shadow-sm p-4 mb-4">
+        <div class="row g-3">
+            <div class="col-12" th:if="${viewer.role.name() == 'GUARDIAN'}">
+                <label for="studentId" class="form-label">Vaikas</label>
+                <select id="studentId" name="studentId" class="form-select" required>
+                    <option value="">Pasirinkite</option>
+                    <option th:each="s : ${students}" th:value="${s.id}" th:selected="${s.id == studentId}"
+                            th:text="|${s.firstName} ${s.lastName}|"></option>
+                </select>
+            </div>
+            <div class="col-md-4"><label for="subject" class="form-label">Dalykas</label>
+                <input id="subject" name="subject" class="form-control" maxlength="100" list="available-subjects" required th:value="${subject}" placeholder="Matematika">
+                <datalist id="available-subjects"><option th:each="s : ${subjects}" th:value="${s}"></option></datalist></div>
+            <div class="col-md-4"><label for="level" class="form-label">Mokymosi lygis</label>
+                <input id="level" name="level" class="form-control" maxlength="100" required th:value="${level}" placeholder="10 klasė"></div>
+            <div class="col-md-4"><label for="budget" class="form-label">Biudžetas (EUR/val.)</label>
+                <input id="budget" name="budget" type="number" min="0.01" max="10000" step="0.01" class="form-control" required th:value="${budget}"></div>
+            <div class="col-md-4"><label for="minutes" class="form-label">Pamokos trukmė</label>
+                <select id="minutes" name="minutes" class="form-select">
+                    <option value="60" th:selected="${minutes == null or minutes == 60}">60 min.</option>
+                    <option value="90" th:selected="${minutes == 90}">90 min.</option>
+                    <option value="120" th:selected="${minutes == 120}">120 min.</option>
+                </select></div>
+            <div class="col-md-4"><label for="day" class="form-label">Pageidaujama diena</label>
+                <select id="day" name="day" class="form-select">
+                    <option value="">Bet kuri</option>
+                    <option value="MONDAY" th:selected="${day != null and day.name() == 'MONDAY'}">Pirmadienis</option>
+                    <option value="TUESDAY" th:selected="${day != null and day.name() == 'TUESDAY'}">Antradienis</option>
+                    <option value="WEDNESDAY" th:selected="${day != null and day.name() == 'WEDNESDAY'}">Trečiadienis</option>
+                    <option value="THURSDAY" th:selected="${day != null and day.name() == 'THURSDAY'}">Ketvirtadienis</option>
+                    <option value="FRIDAY" th:selected="${day != null and day.name() == 'FRIDAY'}">Penktadienis</option>
+                    <option value="SATURDAY" th:selected="${day != null and day.name() == 'SATURDAY'}">Šeštadienis</option>
+                    <option value="SUNDAY" th:selected="${day != null and day.name() == 'SUNDAY'}">Sekmadienis</option>
+                </select></div>
+            <div class="col-md-4"><label for="after" class="form-label">Laikas nuo (neprivaloma)</label>
+                <input type="time" id="after" name="after" class="form-control" th:value="${after}"></div>
+            <div class="col-12"><label for="needs" class="form-label">Poreikiai</label>
+                <textarea id="needs" name="needs" class="form-control" maxlength="2000" rows="3" th:text="${needs}" placeholder="Pvz.: Sunkiai suprantu vektorius, noriu aiškinimo nuo pagrindų, vaizdinių pavyzdžių ir praktikos užduočių. Neįrašykite asmens duomenų."></textarea></div>
+            <div class="col-12"><small class="text-muted">Kuo konkrečiau aprašysite mokymosi tikslus ir pageidaujamą aiškinimo būdą, tuo prasmingesnė bus DI rekomendacija.</small></div>
+            <div class="col-12"><button type="submit" class="btn btn-primary">Gauti DI rekomendacijas</button></div>
+        </div>
+    </form>
+    <section th:if="${recommendations != null}">
+        <h2 class="h4">Rekomendacijos</h2>
+        <p th:if="${!#lists.isEmpty(recommendations) and aiRankedCount == 0}" class="alert alert-warning" role="status">DI individualaus vertinimo pateikti nepavyko. Rodomi pagal sistemos kriterijus atrinkti korepetitoriai.</p>
+        <p th:if="${aiRankedCount != null and aiRankedCount > 0}" class="alert alert-info" role="status" th:text="|Individualus DI vertinimas pateiktas ${aiRankedCount} iš ${#lists.size(recommendations)} kandidatų. DI išvados yra rekomendacinės.|"></p>
+        <p th:if="${#lists.isEmpty(recommendations)}" class="alert alert-info">Tinkamų korepetitorių nerasta. Pakeiskite kriterijus.</p>
+        <article class="card shadow-sm mb-3" th:each="r, stat : ${recommendations}">
+            <div class="card-body">
+                <h3 class="h5" th:text="|${stat.count}. ${r.tutor.name}|"></h3>
+                <p class="text-muted" th:text="|${r.tutor.subject} · ${r.tutor.price} EUR/val. · Įvertinimas: ${r.tutor.rating != null ? r.tutor.rating + '/10' : 'nėra'}|"></p>
+                <span th:if="${r.aiRanked}" class="badge text-bg-light mb-2">Individuali DI rekomendacija</span>
+                <span th:unless="${r.aiRanked}" class="badge text-bg-light mb-2">Sisteminė atranka</span>
+                <p class="mb-2" th:text="${r.reason}"></p>
+                <div th:if="${r.aiRanked}" class="border-start ps-3 mb-3">
+                    <small class="text-muted">Pagrindas kandidato duomenyse</small>
+                    <p class="mb-0" th:text="|„${r.evidence}“|"></p>
+                </div>
+                <p class="small text-muted mb-2" th:text="${r.facts}"></p>
+                <p class="small mb-2">Artimiausi laisvi laikai:
+                    <span th:each="slot : ${r.tutor.slots}" class="badge text-bg-light me-1" th:text="${@fmt.dateTime(slot)}"></span>
+                </p>
+                <a class="btn btn-outline-primary" th:href="@{/tutors/{id}(id=${r.tutor.id})}">Peržiūrėti profilį</a>
+            </div>
+        </article>
+    </section>
+</div>
+<div class="korepkes-footer-slot" th:replace="~{fragments/footer :: footer}"></div>
+</body></html>

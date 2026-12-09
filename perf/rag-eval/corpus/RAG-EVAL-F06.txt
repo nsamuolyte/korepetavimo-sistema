@@ -1,0 +1,6 @@
+Fizika. Šiluma.
+Absoliučioji temperatūra nusakoma kelvinais ir yra susijusi su dalelių šiluminiu judėjimu.
+Jei savitoji šiluma pastovi ir fazė nesikeičia, šilumos kiekis Q=cmΔT.
+Konvekcija yra šilumos pernaša judant skysčiui arba dujoms.
+Šiluminis spinduliavimas gali vykti vakuume, o laidumui reikia medžiagos.
+Grynos kristalinės medžiagos temperatūra lydymosi metu išlieka pastovi, nors tiekiama šiluma.

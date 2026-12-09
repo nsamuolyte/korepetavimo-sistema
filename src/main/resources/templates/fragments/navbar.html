@@ -6,12 +6,14 @@
 <nav th:fragment="navbar" class="navbar navbar-dark bg-primary shadow-sm">
     <div class="container d-flex flex-wrap align-items-center gap-2">
 
-        <a class="navbar-brand fw-semibold"
+        <a class="navbar-brand korepkes-brand" aria-label="Korepkes"
            th:href="${navUser != null} ? @{/dashboard} : @{/}">
-            Korepetavimo sistema
+            <img class="korepkes-brand-icon" th:src="@{/images/brand/app-icon.png}" width="42" height="42" alt="">
+            <span class="korepkes-wordmark">Korepkes</span>
         </a>
 
         <div class="d-flex flex-wrap align-items-center gap-3 ms-auto">
+            <div th:replace="~{fragments/theme-switch :: switch}"></div>
 
             <a class="link-light text-decoration-none" th:href="@{/tutors}">Korepetitoriai</a>
 
@@ -25,6 +27,11 @@
                 <a th:if="${navUser.role.name() == 'TUTOR'}"
                    class="link-light text-decoration-none"
                    th:href="@{/tutor/earnings}">Uždarbis</a>
+
+                <a th:if="${navUser.role.name() == 'STUDENT'}" class="link-light text-decoration-none"
+                   th:href="@{/learning/assistant}">DI asistentas</a>
+                <a th:if="${navUser.role.name() == 'STUDENT' or navUser.role.name() == 'GUARDIAN'}"
+                   class="link-light text-decoration-none" th:href="@{/ai/recommendations}">DI rekomendacijos</a>
 
                 <!-- 3 sprintas: mokymosi langai (VIR-FK3) -->
                 <a th:if="${navUser.role.name() == 'TUTOR'}"
@@ -63,6 +70,8 @@
                           th:text="${navUnreadNotifications}">1</span>
                 </a>
 
+                <a th:if="${navUser.role.name() == 'ADMIN'}" class="link-light text-decoration-none"
+                   th:href="@{/admin/materials}">Medžiagos priežiūra</a>
                 <a class="link-light text-decoration-none" th:href="@{/dashboard}">Paskyra</a>
 
                 <span class="text-white-50 small"

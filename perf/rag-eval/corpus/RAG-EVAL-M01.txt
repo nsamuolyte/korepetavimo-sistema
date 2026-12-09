@@ -1,0 +1,6 @@
+Matematika. Tiesinės lygtys.
+Nežinomasis yra simboliu pažymėtas skaičius, kurio reikšmę reikia rasti.
+Prie abiejų lygties pusių pridėjus tą patį skaičių, sprendinių aibė nesikeičia.
+Dalyba iš nulio neapibrėžta, todėl toks lygties pertvarkymas negalimas.
+Rastą nežinomojo reikšmę reikia įstatyti į pradinę lygtį ir patikrinti abiejų pusių lygybę.
+Kai a nelygu nuliui, tiesinė lygtis ax+b=0 turi vieną sprendinį x=-b/a.

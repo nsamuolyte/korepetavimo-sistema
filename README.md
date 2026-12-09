@@ -1,4 +1,6 @@
-# Korepetavimo paslaugų sistema
+# Korepkes – korepetavimo ir DI mokymosi platforma
+
+**Korepkes V14 (izoliuota DB, Groq / Ollama):** žr. [SPRINT3_AI_V8_GROQ.md](SPRINT3_AI_V8_GROQ.md). `setup.cmd starttest` (Qwen → Groq) arba `setup.cmd startprod` (Groq).
 
 ISPK kompleksinis projektas – komanda „404 Team Name Not Found“ (Prif-23/4).
 
@@ -39,3 +41,11 @@ Slaptažodis visoms paskyroms: **`Demo12345`**
 | Globos susiejimas ir atšaukimas | `/guardian/students`, `/student/guardians` | globėjas, mokinys |
 | Korepetitorių tvirtinimas | `/admin/tutors` | administratorius |
 | Naudotojų valdymas ir blokavimas | `/admin/users` | administratorius |
+
+## 3 sprinto DI modulis
+
+Žr. [SPRINT3_AI_V9_ISOLATED.md](SPRINT3_AI_V9_ISOLATED.md) dėl dabartinio diegimo ir [SPRINT3_AI_V8_GROQ.md](SPRINT3_AI_V8_GROQ.md) dėl DI. V7 instrukcijos yra istorinės.
+
+## Automatinis paruošimas (Windows)
+
+Projekto kataloge per CMD vykdykite `setup.cmd starttest`. JDK, Docker, Java bibliotekos ir Ollama modeliai paruošiami automatiškai. Kiekvienas naujas katalogas gauna nepriklausomą DB projektą, tomą, slaptažodį ir laisvą prievadą; senos DB nenaudojamos. `setup.cmd` vykdo pilnas automatines patikras. `setup.cmd startprod` naudoja Groq. Žr. [SPRINT3_AI_V9_ISOLATED.md](SPRINT3_AI_V9_ISOLATED.md).

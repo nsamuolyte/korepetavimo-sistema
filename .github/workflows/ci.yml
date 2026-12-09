@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: pgvector/pgvector:0.8.7-pg17-trixie
         env:
           POSTGRES_DB: korepetavimas
           POSTGRES_USER: ci
@@ -61,3 +61,15 @@ jobs:
             echo "==> $f"
             psql -h localhost -U ci -d korepetavimas -v ON_ERROR_STOP=1 -f "$f"
           done
+      - name: Java 27 (DI integracijos testui)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '27'
+          cache: maven
+      - name: Tikra pgvector mokinių izoliacijos patikra
+        env:
+          AI_PG_TEST_URL: jdbc:postgresql://localhost:5432/korepetavimas
+          AI_PG_TEST_USER: ci
+          AI_PG_TEST_PASSWORD: ci
+        run: ./mvnw -B -ntp -Dtest=AiPgVectorTest test

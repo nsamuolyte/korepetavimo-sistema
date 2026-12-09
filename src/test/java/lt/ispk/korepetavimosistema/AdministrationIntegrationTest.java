@@ -178,4 +178,43 @@ class AdministrationIntegrationTest extends IntegrationTestBase {
 
         assertEquals(0, errorLogRepository.count());
     }
+    @Autowired private lt.ispk.korepetavimosistema.service.LearningMaterialService materials;
+    @Autowired private lt.ispk.korepetavimosistema.service.ErrorLogService errors;
+
+    @Test
+    void moderationRoutesRequireAdminAndCsrf() throws Exception {
+        User admin = user("moderator@test.lt", UserRole.ADMIN);
+        User student = user("student@test.lt", UserRole.STUDENT);
+        User tutor = tutor("tutor@test.lt", "20.00");
+        lessonDirect(tutor, student, lessonStart(10), lt.ispk.korepetavimosistema.model.LessonStatus.COMPLETED, "20.00");
+        var file = new org.springframework.mock.web.MockMultipartFile("file", "tema.txt", "text/plain",
+                "Vektoriai".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        var material = materials.upload(tutor, student.getId(), "Vektoriai", null, file, true, "Matematika");
+        String path = "/admin/materials/" + material.getId();
+        var adminAuth = loggedInAs(admin.getEmail(), "ADMIN");
+        var studentAuth = loggedInAs(student.getEmail(), "STUDENT");
+        mvc.perform(get("/admin/materials").with(studentAuth)).andExpect(status().isForbidden());
+        mvc.perform(get(path + "/download").with(studentAuth)).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/materials").with(adminAuth)).andExpect(status().isOk());
+        mvc.perform(get(path).with(adminAuth)).andExpect(status().isOk());
+        mvc.perform(get(path + "/download").with(adminAuth)).andExpect(status().isOk());
+        mvc.perform(post(path + "/remove").with(adminAuth).param("reason", "Netinkama"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(path + "/remove").with(studentAuth).with(csrf()).param("reason", "Netinkama"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(path + "/remove").with(adminAuth).with(csrf()).param("reason", "Netinkama"))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(get(path + "/download").with(adminAuth)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void operationalAiErrorContainsOnlyTechnicalMetadata() {
+        errors.recordAiFailure("AiIndexEvents", "TimeoutException");
+        ErrorLog error = errorLogRepository.findAll().getFirst();
+        assertEquals("AiIndexEvents", error.getComponent());
+        assertEquals("TimeoutException", error.getType());
+        assertNotNull(error.getOccurredAt());
+        org.junit.jupiter.api.Assertions.assertNull(error.getUsername());
+        org.junit.jupiter.api.Assertions.assertNull(error.getStackTrace());
+    }
 }

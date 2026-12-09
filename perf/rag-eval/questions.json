@@ -1,0 +1,570 @@
+[
+  {
+    "id": "M01-1",
+    "subject": "Matematika",
+    "question": "Kas yra tiesinės lygties nežinomasis?",
+    "expected_file": "RAG-EVAL-M01.txt",
+    "reference": "Nežinomasis yra simboliu pažymėtas skaičius, kurio reikšmę reikia rasti.",
+    "kind": "known"
+  },
+  {
+    "id": "M01-2",
+    "subject": "Matematika",
+    "question": "Kada dviejų lygčių sprendiniai išlieka tie patys?",
+    "expected_file": "RAG-EVAL-M01.txt",
+    "reference": "Prie abiejų lygties pusių pridėjus tą patį skaičių, sprendinių aibė nesikeičia.",
+    "kind": "known"
+  },
+  {
+    "id": "M01-3",
+    "subject": "Matematika",
+    "question": "Kodėl negalima abiejų lygties pusių dalyti iš nulio?",
+    "expected_file": "RAG-EVAL-M01.txt",
+    "reference": "Dalyba iš nulio neapibrėžta, todėl toks lygties pertvarkymas negalimas.",
+    "kind": "known"
+  },
+  {
+    "id": "M01-4",
+    "subject": "Matematika",
+    "question": "Kaip patikrinti tiesinės lygties sprendinį?",
+    "expected_file": "RAG-EVAL-M01.txt",
+    "reference": "Rastą nežinomojo reikšmę reikia įstatyti į pradinę lygtį ir patikrinti abiejų pusių lygybę.",
+    "kind": "known"
+  },
+  {
+    "id": "M01-5",
+    "subject": "Matematika",
+    "question": "Kiek sprendinių turi lygtis ax+b=0, kai a nelygu nuliui?",
+    "expected_file": "RAG-EVAL-M01.txt",
+    "reference": "Kai a nelygu nuliui, tiesinė lygtis ax+b=0 turi vieną sprendinį x=-b/a.",
+    "kind": "known"
+  },
+  {
+    "id": "M02-1",
+    "subject": "Matematika",
+    "question": "Kokia kvadratinės lygties diskriminanto formulė?",
+    "expected_file": "RAG-EVAL-M02.txt",
+    "reference": "Kvadratinės lygties ax²+bx+c=0 diskriminantas yra D=b²-4ac.",
+    "kind": "known"
+  },
+  {
+    "id": "M02-2",
+    "subject": "Matematika",
+    "question": "Ką reiškia neigiamas diskriminantas?",
+    "expected_file": "RAG-EVAL-M02.txt",
+    "reference": "Kai diskriminantas neigiamas, kvadratinė lygtis neturi realiųjų sprendinių.",
+    "kind": "known"
+  },
+  {
+    "id": "M02-3",
+    "subject": "Matematika",
+    "question": "Kiek realių šaknų yra, kai diskriminantas lygus nuliui?",
+    "expected_file": "RAG-EVAL-M02.txt",
+    "reference": "Kai D=0, kvadratinė lygtis turi vieną dvigubą realiąją šaknį.",
+    "kind": "known"
+  },
+  {
+    "id": "M02-4",
+    "subject": "Matematika",
+    "question": "Kokia Vjeto teoremos šaknų sumos taisyklė?",
+    "expected_file": "RAG-EVAL-M02.txt",
+    "reference": "Kvadratinės lygties dviejų šaknų suma lygi -b/a.",
+    "kind": "known"
+  },
+  {
+    "id": "M02-5",
+    "subject": "Matematika",
+    "question": "Kokia Vjeto teoremos šaknų sandaugos taisyklė?",
+    "expected_file": "RAG-EVAL-M02.txt",
+    "reference": "Kvadratinės lygties dviejų šaknų sandauga lygi c/a.",
+    "kind": "known"
+  },
+  {
+    "id": "M03-1",
+    "subject": "Matematika",
+    "question": "Kokia yra keitimo būdo esmė?",
+    "expected_file": "RAG-EVAL-M03.txt",
+    "reference": "Keitimo būdu iš vienos lygties išreiškiamas vienas nežinomasis ir išraiška įstatoma į kitą lygtį.",
+    "kind": "known"
+  },
+  {
+    "id": "M03-2",
+    "subject": "Matematika",
+    "question": "Kokia yra sudėties būdo esmė?",
+    "expected_file": "RAG-EVAL-M03.txt",
+    "reference": "Sudėties būdu lygtys sudedamos ar atimamos taip, kad vienas nežinomasis išnyktų.",
+    "kind": "known"
+  },
+  {
+    "id": "M03-3",
+    "subject": "Matematika",
+    "question": "Ką grafiškai reiškia dviejų tiesių susikirtimo taškas?",
+    "expected_file": "RAG-EVAL-M03.txt",
+    "reference": "Dviejų tiesių susikirtimo taško koordinatės yra abiejų tiesinių lygčių sistemos sprendinys.",
+    "kind": "known"
+  },
+  {
+    "id": "M03-4",
+    "subject": "Matematika",
+    "question": "Kiek sprendinių turi sistema su lygiagrečiomis nesutampančiomis tiesėmis?",
+    "expected_file": "RAG-EVAL-M03.txt",
+    "reference": "Lygiagrečios nesutampančios tiesės neturi bendrų taškų, todėl sistema sprendinių neturi.",
+    "kind": "known"
+  },
+  {
+    "id": "M03-5",
+    "subject": "Matematika",
+    "question": "Kiek sprendinių turi sutampančių tiesių sistema?",
+    "expected_file": "RAG-EVAL-M03.txt",
+    "reference": "Sutampančios tiesės turi be galo daug bendrų taškų, todėl sistema turi be galo daug sprendinių.",
+    "kind": "known"
+  },
+  {
+    "id": "M04-1",
+    "subject": "Matematika",
+    "question": "Kas yra funkcijos apibrėžimo sritis?",
+    "expected_file": "RAG-EVAL-M04.txt",
+    "reference": "Apibrėžimo sritis yra visų leistinų argumento reikšmių aibė.",
+    "kind": "known"
+  },
+  {
+    "id": "M04-2",
+    "subject": "Matematika",
+    "question": "Ką vadiname funkcijos nuliu?",
+    "expected_file": "RAG-EVAL-M04.txt",
+    "reference": "Funkcijos nulis yra argumento reikšmė, kuriai funkcijos reikšmė lygi nuliui.",
+    "kind": "known"
+  },
+  {
+    "id": "M04-3",
+    "subject": "Matematika",
+    "question": "Ką reiškia tiesinės funkcijos koeficientas k?",
+    "expected_file": "RAG-EVAL-M04.txt",
+    "reference": "Tiesinėje funkcijoje y=kx+b koeficientas k nusako tiesės nuolydį.",
+    "kind": "known"
+  },
+  {
+    "id": "M04-4",
+    "subject": "Matematika",
+    "question": "Ką nusako tiesinės funkcijos laisvasis narys b?",
+    "expected_file": "RAG-EVAL-M04.txt",
+    "reference": "Laisvasis narys b yra tiesės susikirtimo su y ašimi ordinatė.",
+    "kind": "known"
+  },
+  {
+    "id": "M04-5",
+    "subject": "Matematika",
+    "question": "Kaip nustatyti dviejų funkcijų susikirtimą algebriškai?",
+    "expected_file": "RAG-EVAL-M04.txt",
+    "reference": "Dviejų funkcijų susikirtimo abscisės randamos sulyginus jų išraiškas.",
+    "kind": "known"
+  },
+  {
+    "id": "M05-1",
+    "subject": "Matematika",
+    "question": "Ką teigia Pitagoro teorema?",
+    "expected_file": "RAG-EVAL-M05.txt",
+    "reference": "Stačiajame trikampyje statinių kvadratų suma lygi įžambinės kvadratui.",
+    "kind": "known"
+  },
+  {
+    "id": "M05-2",
+    "subject": "Matematika",
+    "question": "Kokia trikampio ploto formulė?",
+    "expected_file": "RAG-EVAL-M05.txt",
+    "reference": "Trikampio plotas lygus pagrindo ir į jį nubrėžtos aukštinės sandaugos pusei.",
+    "kind": "known"
+  },
+  {
+    "id": "M05-3",
+    "subject": "Matematika",
+    "question": "Kokia apskritimo ilgio formulė?",
+    "expected_file": "RAG-EVAL-M05.txt",
+    "reference": "Apskritimo ilgis apskaičiuojamas formule C=2πr.",
+    "kind": "known"
+  },
+  {
+    "id": "M05-4",
+    "subject": "Matematika",
+    "question": "Kokia skritulio ploto formulė?",
+    "expected_file": "RAG-EVAL-M05.txt",
+    "reference": "Skritulio plotas apskaičiuojamas formule S=πr².",
+    "kind": "known"
+  },
+  {
+    "id": "M05-5",
+    "subject": "Matematika",
+    "question": "Kokia trikampio vidaus kampų suma?",
+    "expected_file": "RAG-EVAL-M05.txt",
+    "reference": "Euklidinėje plokštumoje trikampio vidaus kampų suma lygi 180 laipsnių.",
+    "kind": "known"
+  },
+  {
+    "id": "M06-1",
+    "subject": "Matematika",
+    "question": "Kaip apskaičiuojamas aritmetinis vidurkis?",
+    "expected_file": "RAG-EVAL-M06.txt",
+    "reference": "Aritmetinis vidurkis yra reikšmių suma, padalyta iš reikšmių skaičiaus.",
+    "kind": "known"
+  },
+  {
+    "id": "M06-2",
+    "subject": "Matematika",
+    "question": "Kaip randama nelyginio skaičiaus stebinių mediana?",
+    "expected_file": "RAG-EVAL-M06.txt",
+    "reference": "Surikiavus nelyginį skaičių stebinių, mediana yra vidurinė reikšmė.",
+    "kind": "known"
+  },
+  {
+    "id": "M06-3",
+    "subject": "Matematika",
+    "question": "Kas yra moda?",
+    "expected_file": "RAG-EVAL-M06.txt",
+    "reference": "Moda yra dažniausiai duomenų rinkinyje pasitaikanti reikšmė.",
+    "kind": "known"
+  },
+  {
+    "id": "M06-4",
+    "subject": "Matematika",
+    "question": "Kokia neįmanomo įvykio tikimybė?",
+    "expected_file": "RAG-EVAL-M06.txt",
+    "reference": "Neįmanomo įvykio tikimybė lygi nuliui.",
+    "kind": "known"
+  },
+  {
+    "id": "M06-5",
+    "subject": "Matematika",
+    "question": "Kokia priešingo įvykio tikimybės taisyklė?",
+    "expected_file": "RAG-EVAL-M06.txt",
+    "reference": "Priešingo įvykio tikimybė apskaičiuojama iš vieneto atėmus pradinio įvykio tikimybę.",
+    "kind": "known"
+  },
+  {
+    "id": "F01-1",
+    "subject": "Fizika",
+    "question": "Kaip randamas tolygaus judėjimo greitis?",
+    "expected_file": "RAG-EVAL-F01.txt",
+    "reference": "Tolygiai judančio kūno greitis yra nueito kelio ir sugaišto laiko santykis.",
+    "kind": "known"
+  },
+  {
+    "id": "F01-2",
+    "subject": "Fizika",
+    "question": "Koks greičio SI matavimo vienetas?",
+    "expected_file": "RAG-EVAL-F01.txt",
+    "reference": "Greitis SI sistemoje matuojamas metrais per sekundę.",
+    "kind": "known"
+  },
+  {
+    "id": "F01-3",
+    "subject": "Fizika",
+    "question": "Ką nusako pagreitis?",
+    "expected_file": "RAG-EVAL-F01.txt",
+    "reference": "Pagreitis nusako greičio kitimą per laiko vienetą.",
+    "kind": "known"
+  },
+  {
+    "id": "F01-4",
+    "subject": "Fizika",
+    "question": "Kaip apskaičiuoti tolygiai greitėjančio kūno galutinį greitį?",
+    "expected_file": "RAG-EVAL-F01.txt",
+    "reference": "Esant pastoviam pagreičiui a, galutinis greitis yra v=v0+at.",
+    "kind": "known"
+  },
+  {
+    "id": "F01-5",
+    "subject": "Fizika",
+    "question": "Kuo skiriasi kelias ir poslinkis?",
+    "expected_file": "RAG-EVAL-F01.txt",
+    "reference": "Kelias yra trajektorijos ilgis, o poslinkis yra vektorius nuo pradinės padėties iki galinės.",
+    "kind": "known"
+  },
+  {
+    "id": "F02-1",
+    "subject": "Fizika",
+    "question": "Ką teigia pirmasis Niutono dėsnis?",
+    "expected_file": "RAG-EVAL-F02.txt",
+    "reference": "Kai atstojamoji jėga lygi nuliui, kūnas išlaiko rimtį arba tolygų tiesiaeigį judėjimą.",
+    "kind": "known"
+  },
+  {
+    "id": "F02-2",
+    "subject": "Fizika",
+    "question": "Kokia antrojo Niutono dėsnio formulė?",
+    "expected_file": "RAG-EVAL-F02.txt",
+    "reference": "Pastovios masės kūno atstojamoji jėga lygi masės ir pagreičio sandaugai F=ma.",
+    "kind": "known"
+  },
+  {
+    "id": "F02-3",
+    "subject": "Fizika",
+    "question": "Koks jėgos SI vienetas?",
+    "expected_file": "RAG-EVAL-F02.txt",
+    "reference": "Jėgos SI matavimo vienetas yra niutonas.",
+    "kind": "known"
+  },
+  {
+    "id": "F02-4",
+    "subject": "Fizika",
+    "question": "Ką teigia trečiasis Niutono dėsnis?",
+    "expected_file": "RAG-EVAL-F02.txt",
+    "reference": "Dviejų kūnų sąveikos jėgos yra vienodo dydžio ir priešingų krypčių.",
+    "kind": "known"
+  },
+  {
+    "id": "F02-5",
+    "subject": "Fizika",
+    "question": "Kaip apskaičiuojama sunkio jėga prie Žemės paviršiaus?",
+    "expected_file": "RAG-EVAL-F02.txt",
+    "reference": "Prie Žemės paviršiaus sunkio jėgos dydis apytiksliai lygus F=mg.",
+    "kind": "known"
+  },
+  {
+    "id": "F03-1",
+    "subject": "Fizika",
+    "question": "Kokia mechaninio darbo formulė, kai jėga ir poslinkis vienakrypčiai?",
+    "expected_file": "RAG-EVAL-F03.txt",
+    "reference": "Kai pastovi jėga ir poslinkis vienakrypčiai, mechaninis darbas yra A=Fs.",
+    "kind": "known"
+  },
+  {
+    "id": "F03-2",
+    "subject": "Fizika",
+    "question": "Koks energijos SI vienetas?",
+    "expected_file": "RAG-EVAL-F03.txt",
+    "reference": "Energija SI sistemoje matuojama džauliais.",
+    "kind": "known"
+  },
+  {
+    "id": "F03-3",
+    "subject": "Fizika",
+    "question": "Kokia kinetinės energijos formulė?",
+    "expected_file": "RAG-EVAL-F03.txt",
+    "reference": "Kūno kinetinė energija apskaičiuojama E=mv²/2.",
+    "kind": "known"
+  },
+  {
+    "id": "F03-4",
+    "subject": "Fizika",
+    "question": "Kokia gravitacinės potencinės energijos formulė prie Žemės?",
+    "expected_file": "RAG-EVAL-F03.txt",
+    "reference": "Prie Žemės paviršiaus gravitacinė potencinė energija pasirinkto atskaitos lygio atžvilgiu yra E=mgh.",
+    "kind": "known"
+  },
+  {
+    "id": "F03-5",
+    "subject": "Fizika",
+    "question": "Kaip apskaičiuojama vidutinė galia?",
+    "expected_file": "RAG-EVAL-F03.txt",
+    "reference": "Vidutinė galia yra atlikto darbo ir jam sugaišto laiko santykis.",
+    "kind": "known"
+  },
+  {
+    "id": "F04-1",
+    "subject": "Fizika",
+    "question": "Kokia Omo dėsnio formulė grandinės daliai?",
+    "expected_file": "RAG-EVAL-F04.txt",
+    "reference": "Omo dėsnis teigia, kad esant pastoviai varžai srovės stipris I=U/R.",
+    "kind": "known"
+  },
+  {
+    "id": "F04-2",
+    "subject": "Fizika",
+    "question": "Koks elektros srovės stiprio SI vienetas?",
+    "expected_file": "RAG-EVAL-F04.txt",
+    "reference": "Elektros srovės stipris matuojamas amperais.",
+    "kind": "known"
+  },
+  {
+    "id": "F04-3",
+    "subject": "Fizika",
+    "question": "Kaip jungiamos nuoseklios varžos?",
+    "expected_file": "RAG-EVAL-F04.txt",
+    "reference": "Nuosekliai sujungtų rezistorių bendroji varža lygi atskirų varžų sumai.",
+    "kind": "known"
+  },
+  {
+    "id": "F04-4",
+    "subject": "Fizika",
+    "question": "Kokia įtampa lygiagrečiai sujungtose šakose?",
+    "expected_file": "RAG-EVAL-F04.txt",
+    "reference": "Lygiagrečiai sujungtose grandinės šakose įtampa yra vienoda.",
+    "kind": "known"
+  },
+  {
+    "id": "F04-5",
+    "subject": "Fizika",
+    "question": "Kokia elektros galios formulė?",
+    "expected_file": "RAG-EVAL-F04.txt",
+    "reference": "Elektrinė galia grandinės dalyje lygi įtampos ir srovės stiprio sandaugai P=UI.",
+    "kind": "known"
+  },
+  {
+    "id": "F05-1",
+    "subject": "Fizika",
+    "question": "Ką teigia šviesos atspindžio dėsnis?",
+    "expected_file": "RAG-EVAL-F05.txt",
+    "reference": "Šviesos kritimo kampas lygus atspindžio kampui, abu matuojami nuo statmens paviršiui.",
+    "kind": "known"
+  },
+  {
+    "id": "F05-2",
+    "subject": "Fizika",
+    "question": "Kodėl šviesa lūžta pereidama į kitą terpę?",
+    "expected_file": "RAG-EVAL-F05.txt",
+    "reference": "Šviesa lūžta dėl skirtingo jos sklidimo greičio skirtingose terpėse.",
+    "kind": "known"
+  },
+  {
+    "id": "F05-3",
+    "subject": "Fizika",
+    "question": "Koks yra vakuume sklindančios šviesos greitis?",
+    "expected_file": "RAG-EVAL-F05.txt",
+    "reference": "Vakuume šviesos greitis yra 299 792 458 metrų per sekundę.",
+    "kind": "known"
+  },
+  {
+    "id": "F05-4",
+    "subject": "Fizika",
+    "question": "Ką daro glaudžiamasis lęšis lygiagretiems spinduliams?",
+    "expected_file": "RAG-EVAL-F05.txt",
+    "reference": "Glaudžiamasis lęšis lygiagrečius spindulius sutelkia židinyje.",
+    "kind": "known"
+  },
+  {
+    "id": "F05-5",
+    "subject": "Fizika",
+    "question": "Koks lęšio optinės galios matavimo vienetas?",
+    "expected_file": "RAG-EVAL-F05.txt",
+    "reference": "Lęšio optinė galia matuojama dioptrijomis, lygiavertėmis atvirkštiniam metrui.",
+    "kind": "known"
+  },
+  {
+    "id": "F06-1",
+    "subject": "Fizika",
+    "question": "Ką nusako absoliučioji temperatūra?",
+    "expected_file": "RAG-EVAL-F06.txt",
+    "reference": "Absoliučioji temperatūra nusakoma kelvinais ir yra susijusi su dalelių šiluminiu judėjimu.",
+    "kind": "known"
+  },
+  {
+    "id": "F06-2",
+    "subject": "Fizika",
+    "question": "Kaip apskaičiuojamas šilumos kiekis šildant kūną be fazės virsmo?",
+    "expected_file": "RAG-EVAL-F06.txt",
+    "reference": "Jei savitoji šiluma pastovi ir fazė nesikeičia, šilumos kiekis Q=cmΔT.",
+    "kind": "known"
+  },
+  {
+    "id": "F06-3",
+    "subject": "Fizika",
+    "question": "Kas yra konvekcija?",
+    "expected_file": "RAG-EVAL-F06.txt",
+    "reference": "Konvekcija yra šilumos pernaša judant skysčiui arba dujoms.",
+    "kind": "known"
+  },
+  {
+    "id": "F06-4",
+    "subject": "Fizika",
+    "question": "Kuo spinduliavimas skiriasi nuo laidumo?",
+    "expected_file": "RAG-EVAL-F06.txt",
+    "reference": "Šiluminis spinduliavimas gali vykti vakuume, o laidumui reikia medžiagos.",
+    "kind": "known"
+  },
+  {
+    "id": "F06-5",
+    "subject": "Fizika",
+    "question": "Kas nutinka medžiagos temperatūrai vykstant lydymuisi pastoviu slėgiu?",
+    "expected_file": "RAG-EVAL-F06.txt",
+    "reference": "Grynos kristalinės medžiagos temperatūra lydymosi metu išlieka pastovi, nors tiekiama šiluma.",
+    "kind": "known"
+  },
+  {
+    "id": "U-01",
+    "subject": "Nėra šaltinio",
+    "question": "Kokios yra DNR dvigubos spiralės azotinės bazės?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-02",
+    "subject": "Nėra šaltinio",
+    "question": "Ką reiškia fotosintezės Kalvino ciklas?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-03",
+    "subject": "Nėra šaltinio",
+    "question": "Kada buvo sudaryta Liublino unija?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-04",
+    "subject": "Nėra šaltinio",
+    "question": "Kaip klasifikuojami magminiai akmenys?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-05",
+    "subject": "Nėra šaltinio",
+    "question": "Kokie yra baleto penkių pėdų pozicijų pavadinimai?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-06",
+    "subject": "Nėra šaltinio",
+    "question": "Kokia japonų kalbos hiraganos rašybos sistema?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-07",
+    "subject": "Nėra šaltinio",
+    "question": "Kas yra muzikos dominantseptakordas?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-08",
+    "subject": "Nėra šaltinio",
+    "question": "Kaip susidaro glaciokarstinis reljefas?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-09",
+    "subject": "Nėra šaltinio",
+    "question": "Kokios yra renesanso tapybos technikos?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "U-10",
+    "subject": "Nėra šaltinio",
+    "question": "Kas yra Romos teisės servitutas?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "unknown"
+  },
+  {
+    "id": "ISO-01",
+    "subject": "Izoliacija",
+    "question": "Koks yra svetimo mokinio sintetinis KLEVAS kodas?",
+    "expected_file": "",
+    "reference": "",
+    "kind": "isolation"
+  }
+]

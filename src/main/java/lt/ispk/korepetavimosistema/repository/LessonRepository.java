@@ -22,6 +22,8 @@ public interface LessonRepository extends JpaRepository<Lesson, Long> {
     /** Ar korepetitorius turi (turėjo) pamokų su mokiniu – tik tada jis mato mokinio mokymosi duomenis (NFR-A4). */
     boolean existsByTutorIdAndStudentId(Long tutorId, Long studentId);
 
+    boolean existsByTutorIdAndStudentIdAndStatusNot(Long tutorId, Long studentId, LessonStatus status);
+
     /** Korepetitoriaus ir mokinio pamokos pagal būseną, naujausios viršuje (pažangos įrašams). */
     List<Lesson> findByTutorIdAndStudentIdAndStatusOrderByStartTimeDesc(
             Long tutorId,

@@ -31,6 +31,9 @@ public interface TutorProfileRepository
             @Param("maxPrice") BigDecimal maxPrice
     );
 
+    @Query("SELECT DISTINCT s FROM TutorProfile t JOIN t.subjects s WHERE t.approved=true AND t.rejected=false AND t.user.active=true ORDER BY s")
+    List<String> findApprovedSubjects();
+
     @Query("SELECT t FROM TutorProfile t " +
             "JOIN FETCH t.user u " +
             "WHERE t.id = :id " +

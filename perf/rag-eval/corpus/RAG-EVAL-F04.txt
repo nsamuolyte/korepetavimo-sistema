@@ -1,0 +1,6 @@
+Fizika. Elektra.
+Omo dėsnis teigia, kad esant pastoviai varžai srovės stipris I=U/R.
+Elektros srovės stipris matuojamas amperais.
+Nuosekliai sujungtų rezistorių bendroji varža lygi atskirų varžų sumai.
+Lygiagrečiai sujungtose grandinės šakose įtampa yra vienoda.
+Elektrinė galia grandinės dalyje lygi įtampos ir srovės stiprio sandaugai P=UI.

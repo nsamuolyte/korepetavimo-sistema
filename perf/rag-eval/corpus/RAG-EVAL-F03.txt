@@ -1,0 +1,6 @@
+Fizika. Darbas ir energija.
+Kai pastovi jėga ir poslinkis vienakrypčiai, mechaninis darbas yra A=Fs.
+Energija SI sistemoje matuojama džauliais.
+Kūno kinetinė energija apskaičiuojama E=mv²/2.
+Prie Žemės paviršiaus gravitacinė potencinė energija pasirinkto atskaitos lygio atžvilgiu yra E=mgh.
+Vidutinė galia yra atlikto darbo ir jam sugaišto laiko santykis.

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Korepetavimo sistema – tema
+   Korepkes – tema
    Spalvos: paletė Midnight #090F15 · Mountainside #262E36 · Apres Ski #6C6D74
             · Slopes #B3B7BA · Arctic #D3D1CE
    Būsenos (prigesintos, šaltesnės, derinamos prie paletės):
@@ -666,3 +666,187 @@ hr {
     border-color: var(--k-line);
     opacity: 1;
 }
+
+
+/* Korepkes: preserve the existing team palette and use brand accents selectively. */
+.korepkes-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    text-decoration: none;
+    flex: 0 0 auto;
+    font-family: var(--bs-body-font-family);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 1.48rem;
+    letter-spacing: -.055em;
+    color: #fff !important;
+}
+.korepkes-wordmark { color: #fff; line-height: 1.2; }
+.korepkes-brand-icon { width: 42px; height: 42px; border-radius: 10px; object-fit: contain; }
+.korepkes-brand:focus-visible { outline: 2px solid #22d3a6; outline-offset: 4px; border-radius: 5px; }
+.korepkes-footer { background: var(--k-midnight); color: #d3d1ce; padding: 1.4rem 0; }
+.korepkes-footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.5rem; }
+.korepkes-footer .korepkes-brand { font-size: 1.15rem; }
+.korepkes-footer .korepkes-brand-icon { width: 34px; height: 34px; }
+.korepkes-footer-tagline { font-size: .9rem; flex: 1 1 230px; }
+.korepkes-footer a:not(.korepkes-brand) { color: #f0f3ff; font-size: .9rem; }
+.korepkes-auth-logo { display: block; width: min(230px, 85%); height: auto; margin: 0 auto 1.6rem; }
+.korepkes-hero { background: linear-gradient(130deg, #fff 25%, #eef2ff 100%); }
+.korepkes-hero-logo { display: block; width: min(290px, 100%); height: auto; margin-bottom: 1.5rem; }
+.korepkes-eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .08em; color: #34309b; }
+.korepkes-feature { border-top: 3px solid #4f46ff; }
+.korepkes-feature-label { color: #34309b; font-size: .75rem; font-weight: 700; letter-spacing: .08em; }
+.korepkes-assistant-heading { display: flex; align-items: center; gap: .7rem; }
+.korepkes-assistant-heading img { object-fit: contain; flex-shrink: 0; }
+@media (max-width: 575.98px) {
+    .korepkes-brand { font-size: 1.25rem; }
+    .korepkes-brand-icon { width: 36px; height: 36px; }
+    .korepkes-footer-inner { gap: .75rem; }
+}
+
+/* Korepkes appearance switch: native button, keyboard and touch accessible. */
+.korepkes-theme-switch {
+    position: relative; display: inline-flex; align-items: center; flex: 0 0 auto;
+    width: 58px; height: 34px; padding: 3px; border: 1px solid #536173;
+    border-radius: 999px; background: #e4e9f1; cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+.korepkes-theme-thumb {
+    display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px;
+    border-radius: 50%; color: #825000; background: #fff;
+    box-shadow: 0 2px 6px #0003; transform: translateX(0);
+    transition: transform .18s ease, background-color .18s ease, color .18s ease;
+}
+.korepkes-theme-switch:focus-visible { outline: 2px solid #22d3a6; outline-offset: 4px; }
+.korepkes-theme-switch .korepkes-moon { display: none; }
+[data-bs-theme="dark"] .korepkes-theme-switch { background: #363a72; border-color: #9399fc; }
+[data-bs-theme="dark"] .korepkes-theme-thumb { transform: translateX(22px); background: #e5e9ff; color: #29256f; }
+[data-bs-theme="dark"] .korepkes-theme-switch .korepkes-sun { display: none; }
+[data-bs-theme="dark"] .korepkes-theme-switch .korepkes-moon { display: block; }
+.korepkes-logo-dark { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .korepkes-theme-switch, .korepkes-theme-thumb { transition: none; }
+}
+
+/* Dark appearance: semantic surface/ink overrides. The original light palette stays intact. */
+:root[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --k-midnight: #f0f3f8;
+    --k-mountainside: #dce3ec;
+    --k-apres-ski: #b2becd;
+    --k-slopes: #9daaba;
+    --k-arctic: #d3d1ce;
+    --k-surface-page: #111820;
+    --k-surface-card: #1c2632;
+    --k-surface-soft: #263445;
+    --k-line: #46576a;
+    --k-shadow-soft: 0 4px 20px #0003;
+    --k-shadow-raised: 0 3px 10px #0004;
+    --k-shadow-pressed: inset 0 1px 3px #0005;
+    --k-success: #85d4ad;
+    --k-success-hover: #30624b;
+    --k-success-soft: #203d33;
+    --k-success-ink: #b0eed1;
+    --k-danger: #f2a5a5;
+    --k-danger-hover: #803b47;
+    --k-danger-soft: #442c34;
+    --k-danger-ink: #ffc9cc;
+    --k-warning: #e5c27b;
+    --k-warning-soft: #403626;
+    --k-warning-ink: #f8dca6;
+    --bs-body-color: var(--k-mountainside);
+    --bs-body-color-rgb: 220, 227, 236;
+    --bs-body-bg: var(--k-surface-page);
+    --bs-body-bg-rgb: 17, 24, 32;
+    --bs-emphasis-color: var(--k-midnight);
+    --bs-emphasis-color-rgb: 240, 243, 248;
+    --bs-heading-color: var(--k-midnight);
+    --bs-secondary-color: var(--k-apres-ski);
+    --bs-secondary-color-rgb: 178, 190, 205;
+    --bs-secondary-bg: var(--k-surface-soft);
+    --bs-secondary-bg-rgb: 38, 52, 69;
+    --bs-tertiary-bg: var(--k-surface-card);
+    --bs-tertiary-bg-rgb: 28, 38, 50;
+    --bs-border-color: var(--k-line);
+    --bs-border-color-translucent: #46576a;
+    --bs-link-color: #b8c5ff;
+    --bs-link-color-rgb: 184, 197, 255;
+    --bs-link-hover-color: #e1e6ff;
+    --bs-link-hover-color-rgb: 225, 230, 255;
+    --bs-primary-rgb: 159, 173, 255;
+    --bs-dark-rgb: 9, 15, 21;
+    --bs-light-rgb: 220, 227, 236;
+    --bs-focus-ring-color: #a4b2ff66;
+}
+[data-bs-theme="dark"] body { background: var(--k-surface-page); color: var(--k-mountainside); }
+[data-bs-theme="dark"] .navbar.bg-primary,
+[data-bs-theme="dark"] .korepkes-footer { background: #090f15 !important; }
+[data-bs-theme="dark"] .navbar .badge.bg-danger { color: #111820 !important; }
+[data-bs-theme="dark"] .bg-light:not(.badge):not(body) { background-color: var(--k-surface-soft) !important; color: var(--k-mountainside); }
+[data-bs-theme="dark"] .bg-primary:not(.badge):not(.navbar) { background-color: #414e88 !important; color: #fff !important; }
+[data-bs-theme="dark"] .bg-dark:not(.badge) { background-color: #090f15 !important; color: #f0f3f8 !important; }
+[data-bs-theme="dark"] .text-dark:not(.badge) { color: var(--k-midnight) !important; }
+[data-bs-theme="dark"] .link-dark { color: var(--bs-link-color) !important; }
+[data-bs-theme="dark"] .text-primary { color: #b8c5ff !important; }
+[data-bs-theme="dark"] .card { --bs-card-color: var(--k-mountainside); --bs-card-border-color: var(--k-line); }
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select { background-color: #111a26; color: var(--k-midnight); border-color: var(--k-line); }
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus { background-color: #111a26; color: var(--k-midnight); border-color: #9fadff; box-shadow: 0 0 0 .2rem #a4b2ff33; }
+[data-bs-theme="dark"] .form-control:disabled,
+[data-bs-theme="dark"] .form-select:disabled { background-color: var(--k-surface-soft); color: var(--k-apres-ski); }
+[data-bs-theme="dark"] .form-control::file-selector-button { background: var(--k-surface-soft); color: var(--k-midnight); }
+[data-bs-theme="dark"] .form-check-input:checked,
+[data-bs-theme="dark"] .form-switch .form-check-input:checked { background-color: #5a65b5; border-color: #8d98f0; }
+[data-bs-theme="dark"] .btn-primary,
+[data-bs-theme="dark"] .btn-dark {
+    --bs-btn-color: #fff; --bs-btn-bg: #414e88; --bs-btn-border-color: #7d89cf;
+    --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #505fa3; --bs-btn-hover-border-color: #a3afff;
+    --bs-btn-active-color: #fff; --bs-btn-active-bg: #343e77; --bs-btn-active-border-color: #a3afff;
+    --bs-btn-disabled-color: #c3ccda; --bs-btn-disabled-bg: #303d51; --bs-btn-disabled-border-color: #46576a;
+}
+[data-bs-theme="dark"] .btn-outline-primary,
+[data-bs-theme="dark"] .btn-outline-secondary,
+[data-bs-theme="dark"] .btn-secondary,
+[data-bs-theme="dark"] .btn-light {
+    --bs-btn-color: #e4e9f2; --bs-btn-bg: var(--k-surface-soft); --bs-btn-border-color: var(--k-line);
+    --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #3a4b61; --bs-btn-hover-border-color: #9daaba;
+    --bs-btn-active-color: #fff; --bs-btn-active-bg: #414e88; --bs-btn-active-border-color: #9fadff;
+}
+[data-bs-theme="dark"] .btn-outline-light { --bs-btn-hover-color: #111820; --bs-btn-active-color: #111820; }
+[data-bs-theme="dark"] .btn-success { --bs-btn-bg: #30624b; --bs-btn-border-color: #85d4ad; --bs-btn-hover-bg: #39785a; --bs-btn-active-bg: #29553f; }
+[data-bs-theme="dark"] .btn-danger { --bs-btn-bg: #803b47; --bs-btn-border-color: #f2a5a5; --bs-btn-hover-bg: #934651; --bs-btn-active-bg: #6b303a; }
+[data-bs-theme="dark"] .btn-outline-danger { --bs-btn-hover-bg: #803b47; --bs-btn-active-bg: #803b47; }
+[data-bs-theme="dark"] .btn-check:checked + .btn { background: #414e88; color: #fff; border-color: #9fadff; }
+[data-bs-theme="dark"] .table { --bs-table-color: var(--k-mountainside); --bs-table-striped-color: var(--k-mountainside); --bs-table-hover-color: var(--k-midnight); }
+[data-bs-theme="dark"] .list-group { --bs-list-group-color: var(--k-mountainside); --bs-list-group-active-bg: #414e88; --bs-list-group-active-border-color: #9fadff; --bs-list-group-active-color: #fff; }
+[data-bs-theme="dark"] .pagination { --bs-pagination-active-bg: #414e88; --bs-pagination-active-color: #fff; --bs-pagination-active-border-color: #9fadff; --bs-pagination-hover-color: #fff; --bs-pagination-hover-bg: #34445a; }
+[data-bs-theme="dark"] .progress { --bs-progress-bg: #34445a; --bs-progress-bar-bg: #9fadff; --bs-progress-bar-color: #111820; }
+[data-bs-theme="dark"] .badge.bg-primary,
+[data-bs-theme="dark"] .badge.bg-dark { background-color: #414e88 !important; color: #fff !important; }
+[data-bs-theme="dark"] .badge.bg-success,
+[data-bs-theme="dark"] .bg-success:not(.badge) { background-color: #30624b !important; color: #fff !important; }
+[data-bs-theme="dark"] .badge.bg-danger,
+[data-bs-theme="dark"] .bg-danger:not(.badge) { background-color: #803b47 !important; color: #fff !important; }
+[data-bs-theme="dark"] .badge.bg-warning,
+[data-bs-theme="dark"] .bg-warning:not(.badge) { background-color: #e5c27b !important; color: #211a10 !important; }
+[data-bs-theme="dark"] .badge.bg-light,
+[data-bs-theme="dark"] .badge.bg-info,
+[data-bs-theme="dark"] .badge.bg-secondary { background-color: #39495b !important; color: #f0f3f8 !important; }
+[data-bs-theme="dark"] .alert::before { background: #39495b; color: #f0f3f8; }
+[data-bs-theme="dark"] .alert-success::before { background: #30624b; }
+[data-bs-theme="dark"] .alert-danger::before { background: #803b47; }
+[data-bs-theme="dark"] .alert-warning::before { background: #e5c27b; color: #211a10; }
+[data-bs-theme="dark"] .korepkes-hero { background: linear-gradient(130deg, #1c2632, #252b49); }
+[data-bs-theme="dark"] .p-5.bg-white.rounded-3 { background: linear-gradient(135deg, #263445, #151d29) !important; color: #f0f3f8; }
+[data-bs-theme="dark"] .korepkes-eyebrow,
+[data-bs-theme="dark"] .korepkes-feature-label { color: #b8c5ff; }
+[data-bs-theme="dark"] .korepkes-logo-light { display: none; }
+[data-bs-theme="dark"] .korepkes-logo-dark { display: flex; justify-content: center; font-size: 2rem; }
+[data-bs-theme="dark"] .korepkes-hero-logo.korepkes-logo-dark { justify-content: flex-start; }
+[data-bs-theme="dark"] .korepkes-logo-dark .korepkes-brand-icon { width: 48px; height: 48px; }
+[data-bs-theme="dark"] .navbar .btn-light { --bs-btn-color: #111820; --bs-btn-bg: #dce3ec; --bs-btn-border-color: #dce3ec; --bs-btn-hover-color: #111820; --bs-btn-hover-bg: #fff; }
+[data-bs-theme="dark"] .p-5.bg-white.rounded-3 .btn-primary { --bs-btn-color: #111820; --bs-btn-bg: #dce3ec; --bs-btn-hover-color: #111820; --bs-btn-hover-bg: #fff; }
+[data-bs-theme="dark"] .p-5.bg-white.rounded-3 .btn-outline-primary { --bs-btn-hover-color: #111820; }
+[data-bs-theme="dark"] .badge.bg-light { color: #f0f3f8 !important; }

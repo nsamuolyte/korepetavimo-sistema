@@ -1,0 +1,6 @@
+Fizika. Jėgos.
+Kai atstojamoji jėga lygi nuliui, kūnas išlaiko rimtį arba tolygų tiesiaeigį judėjimą.
+Pastovios masės kūno atstojamoji jėga lygi masės ir pagreičio sandaugai F=ma.
+Jėgos SI matavimo vienetas yra niutonas.
+Dviejų kūnų sąveikos jėgos yra vienodo dydžio ir priešingų krypčių.
+Prie Žemės paviršiaus sunkio jėgos dydis apytiksliai lygus F=mg.
