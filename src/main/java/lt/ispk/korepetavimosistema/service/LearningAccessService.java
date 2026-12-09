@@ -53,6 +53,15 @@ public class LearningAccessService {
         };
     }
 
+    /** DI analizei vien atšauktos pamokos nesuteikia prieigos. Baigtos pamokos išlaiko istoriją. */
+    public boolean canViewStudentAi(User user, Long studentId) {
+        if (!user.isActive() || studentId == null || !canViewStudent(user, studentId)) { return false; }
+        if (user.getRole() == UserRole.TUTOR && !lessonRepository.existsByTutorIdAndStudentIdAndStatusNot(
+                user.getId(), studentId, lt.ispk.korepetavimosistema.model.LessonStatus.CANCELLED)) { return false; }
+        return userRepository.findById(studentId)
+                .filter(s -> s.isActive() && s.getRole() == UserRole.STUDENT).isPresent();
+    }
+
     /** Korepetitoriaus mokinys; kitaip – klaida (korepetitorius negali keisti svetimų mokinių duomenų). */
     public User requireTutorStudent(User tutor, Long studentId) {
         if (tutor.getRole() != UserRole.TUTOR) {

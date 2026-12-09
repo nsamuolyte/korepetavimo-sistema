@@ -1,0 +1,6 @@
+Matematika. Lygčių sistemos.
+Keitimo būdu iš vienos lygties išreiškiamas vienas nežinomasis ir išraiška įstatoma į kitą lygtį.
+Sudėties būdu lygtys sudedamos ar atimamos taip, kad vienas nežinomasis išnyktų.
+Dviejų tiesių susikirtimo taško koordinatės yra abiejų tiesinių lygčių sistemos sprendinys.
+Lygiagrečios nesutampančios tiesės neturi bendrų taškų, todėl sistema sprendinių neturi.
+Sutampančios tiesės turi be galo daug bendrų taškų, todėl sistema turi be galo daug sprendinių.

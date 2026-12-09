@@ -71,7 +71,8 @@ public class LearningDemoSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (materialRepository.count() > 0) {
-            log.info("Mokymosi demonstraciniai duomenys jau yra – praleidžiama.");
+            log.info("Pagrindiniai mokymosi demonstraciniai duomenys jau yra.");
+            seedVectorDemo();
             return;
         }
         int seeded = 0;
@@ -85,6 +86,40 @@ public class LearningDemoSeeder implements CommandLineRunner {
             }
         }
         log.info("Mokymosi demonstraciniai duomenys sukurti {} korepetitoriaus ir mokinio poroms.", seeded);
+        seedVectorDemo();
+    }
+
+    /** Additive synthetic teaching material, never overwrites uploaded files or grades. */
+    private void seedVectorDemo() {
+        var tutor = userRepository.findByEmail("jonas@demo.lt");
+        var student = userRepository.findByEmail("lukas@demo.lt");
+        if (tutor.isEmpty() || student.isEmpty()) { return; }
+        var lessons = lessonRepository.findByTutorIdAndStudentIdAndStatusOrderByStartTimeDesc(
+                tutor.get().getId(), student.get().getId(), LessonStatus.COMPLETED);
+        if (lessons.stream().noneMatch(l -> "Matematika".equals(l.getSubject()))) { return; }
+        var existing = materialRepository.findByStudentIdOrderByUploadedAtDesc(student.get().getId());
+        String title = "Matematika: vektoriai ir koordinatės (demo)";
+        if (existing.stream().anyMatch(m -> m.getTitle().equals(title) && m.getTutor().getId().equals(tutor.get().getId()))) { return; }
+        // Only enrich the already seeded demo pair; no content added to ordinary student accounts.
+        if (existing.stream().noneMatch(m -> m.getTutor().getId().equals(tutor.get().getId())
+                && "konspektas.txt".equals(m.getOriginalFileName()) && "Matematika: teorijos konspektas".equals(m.getTitle()))) { return; }
+        material(tutor.get(), student.get(), title, "Vektorių teorija, formulės ir sprendimo pavyzdžiai.",
+                "vektoriai-demo.txt", """
+                Vektoriai ir koordinatės. Vektorius yra dydis, turintis kryptį ir ilgį (modulį).
+                Plokštumoje vektorius užrašomas a = (x; y). Nulinis vektorius yra (0; 0).
+                Vektoriaus AB koordinatės gaunamos iš taško B koordinačių atėmus taško A koordinates.
+                Jeigu A(1; 2), B(4; 6), tai AB = (4-1; 6-2) = (3; 4).
+                Vektoriaus ilgis: |a| = sqrt(x^2 + y^2). Vektoriaus (3; 4) ilgis yra 5.
+                Vektoriai sudedami sudedant atitinkamas koordinates: (2; 3) + (4; 1) = (6; 4).
+                Atimant vektorius, atimamos atitinkamos koordinatės: (5; 7) - (2; 3) = (3; 4).
+                Dauginant iš skaičiaus k, abi koordinatės dauginamos iš k: 2(3; 4) = (6; 8).
+                Skaliarinė sandauga: a·b = ax*bx + ay*by. Pavyzdžiui (2; 3)·(4; 1) = 11.
+                Du nenuliniai vektoriai yra statmeni, kai jų skaliarinė sandauga lygi nuliui.
+                Du nenuliniai vektoriai yra lygiagretūs, kai vienas yra kito skaliarinis kartotinis.
+                Dažnos klaidos: nepainioti taško koordinačių su vektoriaus koordinatėmis, nepamiršti kvadratinės šaknies skaičiuojant ilgį ir atimti pradžios tašką iš pabaigos taško.
+                Savarankiška praktika: rask AB, kai A(-2; 1), B(3; 5), tada apskaičiuok jo ilgį. Pirmiausia nustatyk abiejų koordinačių skirtumus.
+                """, LocalDateTime.now(), "Matematika");
+        log.info("Pridėta demonstracinė vektorių mokymosi medžiaga.");
     }
 
     private void seedPair(User tutor, User student) {
@@ -96,11 +131,11 @@ public class LearningDemoSeeder implements CommandLineRunner {
         LearningMaterial theory = material(tutor, student, subject + ": teorijos konspektas",
                 "Pagrindinės sąvokos ir pavyzdžiai iš pamokų.", "konspektas.txt",
                 "Konspektas – " + subject + "\n\n1. Pagrindinės sąvokos.\n2. Sprendimo pavyzdžiai.\n3. Dažniausios klaidos.\n",
-                now.minusDays(12));
+                now.minusDays(12), subject);
         LearningMaterial exercises = material(tutor, student, subject + ": uždavinių rinkinys",
                 "Uždaviniai savarankiškam darbui.", "uzdaviniai.txt",
                 "Uždavinių rinkinys – " + subject + "\n\n1–5: lengvesni.\n6–10: sudėtingesni.\n",
-                now.minusDays(9));
+                now.minusDays(9), subject);
 
         Assignment graded = assignment(tutor, student, "Uždaviniai 1–5", exercises,
                 "Išspręskite pirmus penkis rinkinio uždavinius ir pateikite sprendimus.",
@@ -132,7 +167,7 @@ public class LearningDemoSeeder implements CommandLineRunner {
     }
 
     private LearningMaterial material(User tutor, User student, String title, String description,
-                                      String fileName, String content, LocalDateTime uploadedAt) {
+                                      String fileName, String content, LocalDateTime uploadedAt, String subject) {
         StoredFile file = storage.storeBytes(FileStorageService.MATERIALS, fileName,
                 content.getBytes(StandardCharsets.UTF_8), "text/plain");
         LearningMaterial m = new LearningMaterial();
@@ -140,6 +175,7 @@ public class LearningDemoSeeder implements CommandLineRunner {
         m.setStudent(student);
         m.setTitle(title);
         m.setDescription(description);
+        m.setSubject(subject);
         m.setOriginalFileName(file.originalName());
         m.setStoredFileName(file.storedName());
         m.setContentType(file.contentType());

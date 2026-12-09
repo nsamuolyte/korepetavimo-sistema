@@ -1,0 +1,6 @@
+Fizika. Mechaninis judėjimas.
+Tolygiai judančio kūno greitis yra nueito kelio ir sugaišto laiko santykis.
+Greitis SI sistemoje matuojamas metrais per sekundę.
+Pagreitis nusako greičio kitimą per laiko vienetą.
+Esant pastoviam pagreičiui a, galutinis greitis yra v=v0+at.
+Kelias yra trajektorijos ilgis, o poslinkis yra vektorius nuo pradinės padėties iki galinės.

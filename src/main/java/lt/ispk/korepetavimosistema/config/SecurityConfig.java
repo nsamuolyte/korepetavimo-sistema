@@ -68,6 +68,8 @@ public class SecurityConfig {
                 .requestMatchers("/guardian/**").hasRole("GUARDIAN")
                 .requestMatchers("/student/**").hasRole("STUDENT")
                 // 3 sprintas: mokymosi medžiaga, užduotys ir pažanga (NFR-A4)
+                .requestMatchers("/learning/assistant", "/learning/assistant/**").hasRole("STUDENT")
+                .requestMatchers("/ai/recommendations", "/ai/recommendations/**").hasAnyRole("STUDENT", "GUARDIAN")
                 .requestMatchers("/learning/assignments/*/submit").hasRole("STUDENT")
                 .requestMatchers("/learning/**").hasAnyRole("STUDENT", "GUARDIAN")
                 // Rezervuoti pamokas gali mokiniai ir globėjai (US-M03, US-T03).

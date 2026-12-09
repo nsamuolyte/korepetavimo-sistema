@@ -1,7 +1,11 @@
 package lt.ispk.korepetavimosistema.service;
 
 import java.util.List;
+import java.util.Locale;
 import lt.ispk.korepetavimosistema.model.AdminActionType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import lt.ispk.korepetavimosistema.model.Assignment;
 import lt.ispk.korepetavimosistema.model.LearningMaterial;
 import lt.ispk.korepetavimosistema.model.NotificationType;
@@ -11,6 +15,8 @@ import lt.ispk.korepetavimosistema.repository.AssignmentRepository;
 import lt.ispk.korepetavimosistema.repository.LearningMaterialRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -30,20 +36,19 @@ public class LearningMaterialService {
     private final LearningAccessService access;
     private final FileStorageService storage;
     private final NotificationService notificationService;
-    private final AdminActionService adminActionService;
+    private final AdminActionService actions;
 
     public LearningMaterialService(LearningMaterialRepository materialRepository,
                                    AssignmentRepository assignmentRepository,
                                    LearningAccessService access,
                                    FileStorageService storage,
-                                   NotificationService notificationService,
-                                   AdminActionService adminActionService) {
+                                   NotificationService notificationService, AdminActionService actions) {
         this.materialRepository = materialRepository;
         this.assignmentRepository = assignmentRepository;
         this.access = access;
         this.storage = storage;
         this.notificationService = notificationService;
-        this.adminActionService = adminActionService;
+        this.actions = actions;
     }
 
     /**
@@ -54,6 +59,12 @@ public class LearningMaterialService {
     @Transactional
     public LearningMaterial upload(User tutor, Long studentId, String title, String description,
                                    MultipartFile file, boolean legalConfirmed) {
+        return upload(tutor, studentId, title, description, file, legalConfirmed, null);
+    }
+
+    @Transactional
+    public LearningMaterial upload(User tutor, Long studentId, String title, String description,
+                                   MultipartFile file, boolean legalConfirmed, String subject) {
         User student = access.requireTutorStudent(tutor, studentId);
         if (!legalConfirmed) {
             throw new LearningException(
@@ -61,14 +72,25 @@ public class LearningMaterialService {
         }
         String cleanTitle = TextRules.required(title, TITLE_MAX, "Įveskite medžiagos pavadinimą.");
         String cleanDescription = TextRules.optional(description, TEXT_MAX);
+        String cleanSubject = TextRules.optional(subject, 150);
 
         StoredFile stored = storage.store(file, FileStorageService.MATERIALS);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCompletion(int status) {
+                    if (status == STATUS_ROLLED_BACK) {
+                        storage.delete(FileStorageService.MATERIALS, stored.storedName());
+                    }
+                }
+            });
+        }
 
         LearningMaterial material = new LearningMaterial();
         material.setTutor(tutor);
         material.setStudent(student);
         material.setTitle(cleanTitle);
         material.setDescription(cleanDescription);
+        material.setSubject(cleanSubject);
         material.setOriginalFileName(stored.originalName());
         material.setStoredFileName(stored.storedName());
         material.setContentType(stored.contentType());
@@ -78,62 +100,119 @@ public class LearningMaterialService {
         notificationService.notify(student, NotificationType.MATERIAL,
                 LessonService.fullName(tutor) + " įkėlė naują mokymosi medžiagą: „" + cleanTitle + "“.",
                 "/learning");
+
         return saved;
     }
 
     @Transactional
     public LearningMaterial update(User tutor, Long materialId, String title, String description) {
-        LearningMaterial material = getOwned(tutor, materialId);
+        return update(tutor, materialId, title, description, null);
+    }
+
+    @Transactional
+    public LearningMaterial update(User tutor, Long materialId, String title, String description, String subject) {
+        LearningMaterial material = lockOwned(tutor, materialId);
+        if (subject != null) {
+            String clean = TextRules.optional(subject, 150);
+            material.setSubject(clean);
+        }
         material.setTitle(TextRules.required(title, TITLE_MAX, "Įveskite medžiagos pavadinimą."));
         material.setDescription(TextRules.optional(description, TEXT_MAX));
-        return materialRepository.save(material);
+        LearningMaterial saved = materialRepository.save(material);
+
+        return saved;
     }
 
     /** Pašalina medžiagą ir jos failą; užduotys lieka, tik be susietos medžiagos. */
     @Transactional
     public void delete(User tutor, Long materialId) {
-        removeMaterial(getOwned(tutor, materialId));
+        remove(lockOwned(tutor, materialId));
     }
 
-    /**
-     * Administratorius pašalina netinkamą mokymosi medžiagą (mokymosi medžiagos priežiūra, US-A05).
-     * Priežastis privaloma: ji nusiunčiama korepetitoriui ir įrašoma į administravimo veiksmų žurnalą.
-     */
-    @Transactional
-    public void removeByAdmin(User admin, Long materialId, String reason) {
-        if (admin.getRole() != UserRole.ADMIN) {
-            throw new LearningException("Šalinti kitų naudotojų medžiagą gali tik administratorius.");
-        }
-        String cleanReason = TextRules.required(reason, REASON_MAX, "Nurodykite pašalinimo priežastį.");
-        LearningMaterial material = materialRepository.findById(materialId)
+    private LearningMaterial lockOwned(User tutor, Long materialId) {
+        LearningMaterial material = materialRepository.lockForRemoval(materialId)
                 .orElseThrow(() -> new LearningException("Medžiaga nerasta."));
-
-        String what = "„" + material.getTitle() + "“ (korepetitorius " + LessonService.fullName(material.getTutor())
-                + ", mokinys " + LessonService.fullName(material.getStudent()) + ")";
-        removeMaterial(material);
-
-        notificationService.notify(material.getTutor(), NotificationType.MATERIAL,
-                "Administratorius pašalino jūsų įkeltą mokymosi medžiagą „" + material.getTitle()
-                        + "“. Priežastis: " + cleanReason,
-                "/tutor/materials");
-        adminActionService.record(admin, AdminActionType.MATERIAL_REMOVED,
-                "Pašalinta mokymosi medžiaga " + what + ". Priežastis: " + cleanReason);
+        if (tutor == null || tutor.getRole() != UserRole.TUTOR || !tutor.isActive()
+                || !material.getTutor().getId().equals(tutor.getId())) {
+            throw new LearningException("Galite keisti tik savo įkeltą medžiagą.");
+        }
+        return material;
     }
 
-    /** Visa sistemos mokymosi medžiaga administratoriui. */
+    public Page<LearningMaterial> moderationList(User admin, String query, int page) {
+        requireAdmin(admin);
+        String q = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
+        if (q.length() > 150) { q = q.substring(0, 150); }
+        return materialRepository.searchForModeration(q, PageRequest.of(Math.max(0, Math.min(100000, page)),
+                25, Sort.by(Sort.Direction.DESC, "uploadedAt", "id")));
+    }
+
+    public LearningMaterial moderationDetails(User admin, Long id) {
+        requireAdmin(admin);
+        return materialRepository.findById(id).orElseThrow(() -> new LearningException("Medžiaga nerasta."));
+    }
+
+    /** Visa sistemos mokymosi medžiaga; naudojama administravimo paslaugos testuose. */
     public List<LearningMaterial> allForAdmin() {
         return materialRepository.findAllByOrderByUploadedAtDesc();
     }
 
-    /** Pašalina medžiagą ir jos failą; užduotys lieka, tik be susietos medžiagos. */
-    private void removeMaterial(LearningMaterial material) {
-        List<Assignment> linked = assignmentRepository.findByMaterialId(material.getId());
+    /** V16 suderinamumo metodas: prieigos patikra prieš bendrą moderavimo operaciją. */
+    @Transactional
+    public void moderate(User admin, Long id, String reason) {
+        requireAdmin(admin);
+        removeByAdmin(admin, id, reason);
+    }
+
+    /** US-A05: pašalina medžiagą, informuoja naudotojus ir registruoja priežastį. */
+    @Transactional
+    public void removeByAdmin(User admin, Long materialId, String reason) {
+        if (admin == null || admin.getRole() != UserRole.ADMIN || !admin.isActive()) {
+            throw new LearningException("Šalinti kitų naudotojų medžiagą gali tik administratorius.");
+        }
+        String cleanReason = TextRules.required(reason, REASON_MAX, "Nurodykite pašalinimo priežastį.");
+        LearningMaterial material = materialRepository.lockForRemoval(materialId)
+                .orElseThrow(() -> new LearningException("Medžiaga nerasta."));
+        // DB žurnalo ir pranešimų riba – 500 simbolių; visa priežastis išsaugoma.
+        String title = material.getTitle();
+        String shortTitle = title.length() > 80 ? title.substring(0, 77) + "..." : title;
+        String audit = "Medžiaga #" + materialId + "; korepetitorius #" + material.getTutor().getId()
+                + "; mokinys #" + material.getStudent().getId() + "; priežastis: " + cleanReason
+                + "; pavadinimas: " + shortTitle;
+        actions.record(admin, AdminActionType.MATERIAL_REMOVED, audit);
+        notificationService.notify(material.getTutor(), NotificationType.MATERIAL,
+                "Administratorius pašalino jūsų medžiagą „" + shortTitle + "“. Priežastis: " + cleanReason,
+                "/tutor/materials");
+        notificationService.notify(material.getStudent(), NotificationType.MATERIAL,
+                "Administratorius pašalino mokymosi medžiagą: „" + title + "“.", "/learning");
+        remove(material);
+    }
+
+    private static void requireAdmin(User admin) {
+        if (admin == null || admin.getRole() != UserRole.ADMIN || !admin.isActive()) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
+        }
+    }
+
+    private void remove(LearningMaterial material) {
+        Long materialId = material.getId();
+        List<Assignment> linked = assignmentRepository.findByMaterialId(materialId);
         for (Assignment assignment : linked) {
             assignment.setMaterial(null);
         }
         assignmentRepository.saveAll(linked);
         materialRepository.delete(material);
-        storage.delete(FileStorageService.MATERIALS, material.getStoredFileName());
+        String storedName = material.getStoredFileName();
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() {
+                    storage.delete(FileStorageService.MATERIALS, storedName);
+                }
+            });
+        } else {
+            storage.delete(FileStorageService.MATERIALS, storedName);
+        }
+
     }
 
     /** Korepetitoriaus įkelta medžiaga; svetimos – klaida (US-K06 kr. 6). */

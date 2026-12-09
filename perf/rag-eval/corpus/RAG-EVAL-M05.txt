@@ -1,0 +1,6 @@
+Matematika. Geometrija.
+Stačiajame trikampyje statinių kvadratų suma lygi įžambinės kvadratui.
+Trikampio plotas lygus pagrindo ir į jį nubrėžtos aukštinės sandaugos pusei.
+Apskritimo ilgis apskaičiuojamas formule C=2πr.
+Skritulio plotas apskaičiuojamas formule S=πr².
+Euklidinėje plokštumoje trikampio vidaus kampų suma lygi 180 laipsnių.

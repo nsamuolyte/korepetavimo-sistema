@@ -1,0 +1,6 @@
+Matematika. Kvadratinės lygtys.
+Kvadratinės lygties ax²+bx+c=0 diskriminantas yra D=b²-4ac.
+Kai diskriminantas neigiamas, kvadratinė lygtis neturi realiųjų sprendinių.
+Kai D=0, kvadratinė lygtis turi vieną dvigubą realiąją šaknį.
+Kvadratinės lygties dviejų šaknų suma lygi -b/a.
+Kvadratinės lygties dviejų šaknų sandauga lygi c/a.

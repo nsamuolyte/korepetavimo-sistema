@@ -67,6 +67,7 @@ public class ProgressService {
                     LessonService.fullName(student) + ": " + text,
                     "/learning/progress?studentId=" + student.getId());
         }
+
         return saved;
     }
 

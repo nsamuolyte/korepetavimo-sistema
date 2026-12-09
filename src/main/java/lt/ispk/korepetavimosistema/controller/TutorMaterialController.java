@@ -51,13 +51,14 @@ public class TutorMaterialController {
                          @RequestParam(required = false) Long studentId,
                          @RequestParam(required = false) String title,
                          @RequestParam(required = false) String description,
+                         @RequestParam(required = false) String subject,
                          @RequestParam(value = "file", required = false) MultipartFile file,
                          @RequestParam(defaultValue = "false") boolean legalConfirmed,
                          RedirectAttributes redirect) {
         User tutor = currentUserService.get(authentication);
         try {
             LearningMaterial material = materialService.upload(
-                    tutor, studentId, title, description, file, legalConfirmed);
+                    tutor, studentId, title, description, file, legalConfirmed, subject);
             redirect.addFlashAttribute("success", "Medžiaga „" + material.getTitle()
                     + "“ įkelta – mokinys ją jau mato.");
         } catch (LearningException e) {
@@ -83,10 +84,11 @@ public class TutorMaterialController {
     public String update(@PathVariable Long id, Authentication authentication,
                          @RequestParam(required = false) String title,
                          @RequestParam(required = false) String description,
+                         @RequestParam(required = false) String subject,
                          RedirectAttributes redirect) {
         User tutor = currentUserService.get(authentication);
         try {
-            materialService.update(tutor, id, title, description);
+            materialService.update(tutor, id, title, description, subject);
             redirect.addFlashAttribute("success", "Medžiagos informacija atnaujinta.");
             return REDIRECT_LIST;
         } catch (LearningException e) {

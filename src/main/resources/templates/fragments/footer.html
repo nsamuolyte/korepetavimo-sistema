@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="lt" xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="korepkes-footer">
+    <div class="container korepkes-footer-inner">
+        <a class="korepkes-brand" th:href="@{/}" aria-label="Korepkes – pradinis puslapis">
+            <img class="korepkes-brand-icon" th:src="@{/images/brand/app-icon.png}" width="42" height="42" alt="">
+            <span class="korepkes-wordmark">Korepkes</span>
+        </a>
+        <span class="korepkes-footer-tagline">Korepetitoriai, mokymasis ir DI pagalba.</span>
+        <a th:href="@{/tutors}">Korepetitoriai</a>
+    </div>
+</footer>
+</body>
+</html>

@@ -39,6 +39,7 @@ class LearningMaterialIntegrationTest extends IntegrationTestBase {
     @Autowired private LearningMaterialService materialService;
     @Autowired private AssignmentService assignmentService;
     @Autowired private LearningAccessService access;
+    @Autowired private org.springframework.transaction.PlatformTransactionManager transactionManager;
 
     @Value("${app.uploads.dir}")
     private String uploadsDir;
@@ -151,6 +152,30 @@ class LearningMaterialIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    void materialFilesFollowTransactionOutcome() {
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        Path rolledBackFile = tx.execute(status -> {
+            var material = materialService.upload(tutor, student.getId(), "Rollback", null, file("a.pdf", "x"), true);
+            Path path = Paths.get(uploadsDir, FileStorageService.MATERIALS, material.getStoredFileName());
+            assertTrue(Files.exists(path));
+            status.setRollbackOnly();
+            return path;
+        });
+        assertFalse(Files.exists(rolledBackFile));
+        var material = materialService.upload(tutor, student.getId(), "Keep", null, file("b.pdf", "x"), true);
+        Path path = Paths.get(uploadsDir, FileStorageService.MATERIALS, material.getStoredFileName());
+        tx.executeWithoutResult(status -> {
+            materialService.delete(tutor, material.getId());
+            assertTrue(Files.exists(path));
+            status.setRollbackOnly();
+        });
+        assertTrue(Files.exists(path));
+        assertTrue(learningMaterialRepository.findById(material.getId()).isPresent());
+        materialService.delete(tutor, material.getId());
+        assertFalse(Files.exists(path));
+    }
+
+    @Test
     @DisplayName("Užduoties negalima susieti su kitam mokiniui įkelta medžiaga ir terminas negali būti praeityje")
     void assignmentValidation() {
         User otherStudent = user("other@test.lt", UserRole.STUDENT);
@@ -164,5 +189,28 @@ class LearningMaterialIntegrationTest extends IntegrationTestBase {
                 "Užduotis", null, LocalDate.now().minusDays(1), null));
         assertThrows(LearningException.class, () -> assignmentService.create(tutor, student.getId(),
                 " ", null, null, null));
+    }
+    @Test
+    void administratorCanSearchAndRemoveMaterialWithAuditAndPreserveAssignment() {
+        User admin = user("admin@test.lt", UserRole.ADMIN);
+        LearningMaterial material = materialService.upload(tutor, student.getId(), "Vektorių konspektas", null,
+                file("a.pdf", "x"), true, "Matematika");
+        Assignment assignment = assignmentService.create(tutor, student.getId(), "Užduotis", null, null, material.getId());
+        Path stored = Paths.get(uploadsDir, FileStorageService.MATERIALS, material.getStoredFileName());
+        assertEquals(1, materialService.moderationList(admin, "matematika", 0).getTotalElements());
+        assertEquals(material.getId(), materialService.moderationDetails(admin, material.getId()).getId());
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> materialService.moderationList(student, "", 0));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> materialService.moderate(tutor, material.getId(), "Priežastis"));
+        assertThrows(LearningException.class, () -> materialService.moderate(admin, material.getId(), " "));
+        assertTrue(Files.exists(stored));
+        materialService.moderate(admin, material.getId(), "Netinkama medžiaga");
+        assertTrue(learningMaterialRepository.findById(material.getId()).isEmpty());
+        assertNull(assignmentRepository.findById(assignment.getId()).orElseThrow().getMaterial());
+        assertFalse(Files.exists(stored));
+        assertTrue(adminActionRepository.findAll().stream().anyMatch(a ->
+                a.getType() == lt.ispk.korepetavimosistema.model.AdminActionType.MATERIAL_REMOVED));
+        assertThrows(LearningException.class, () -> materialService.getForDownload(student, material.getId()));
     }
 }

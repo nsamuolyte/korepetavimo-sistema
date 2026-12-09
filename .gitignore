@@ -40,3 +40,12 @@ backups/
 
 ### Įkelti mokymosi medžiagos ir darbų failai ###
 uploads/
+
+# Evaluation outputs are local; never commit learner questions/answers or generated logs.
+perf/rag-eval/results/
+**/__pycache__/
+*.pyc
+logs/
+
+# Private local hardcoded Groq default (not for distribution).
+/scripts/groq-key.local.ps1

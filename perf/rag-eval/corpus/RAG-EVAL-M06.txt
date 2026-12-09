@@ -1,0 +1,6 @@
+Matematika. Tikimybės ir statistika.
+Aritmetinis vidurkis yra reikšmių suma, padalyta iš reikšmių skaičiaus.
+Surikiavus nelyginį skaičių stebinių, mediana yra vidurinė reikšmė.
+Moda yra dažniausiai duomenų rinkinyje pasitaikanti reikšmė.
+Neįmanomo įvykio tikimybė lygi nuliui.
+Priešingo įvykio tikimybė apskaičiuojama iš vieneto atėmus pradinio įvykio tikimybę.

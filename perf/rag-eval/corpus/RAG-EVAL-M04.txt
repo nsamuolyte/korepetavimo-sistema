@@ -1,0 +1,6 @@
+Matematika. Funkcijos.
+Apibrėžimo sritis yra visų leistinų argumento reikšmių aibė.
+Funkcijos nulis yra argumento reikšmė, kuriai funkcijos reikšmė lygi nuliui.
+Tiesinėje funkcijoje y=kx+b koeficientas k nusako tiesės nuolydį.
+Laisvasis narys b yra tiesės susikirtimo su y ašimi ordinatė.
+Dviejų funkcijų susikirtimo abscisės randamos sulyginus jų išraiškas.

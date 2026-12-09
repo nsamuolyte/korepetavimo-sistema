@@ -11,7 +11,12 @@ fi
 
 dump="$1"
 mode="${2:-}"
-container=korepetavimo-db
+root=$(cd "$(dirname "$0")/.." && pwd)
+stack=$(sed -n 's/^DB_STACK_NAME=//p' "$root/.env" | tr -d '\r' | tail -n 1)
+[[ "$stack" =~ ^korepetavimo-v9-[a-f0-9]{24}$ ]] || { echo "Pirma paleiskite setup.cmd" >&2; exit 1; }
+compose=(docker compose --project-name "$stack" --project-directory "$root" --env-file "$root/.env" -f "$root/compose.yaml")
+container=$("${compose[@]}" ps -q postgres)
+[ -n "$container" ] || { echo "Pirma paleiskite savo izoliuotą DB per setup.cmd" >&2; exit 1; }
 
 main_db=$(docker exec "$container" sh -c 'echo "$POSTGRES_DB"')
 if [ "$mode" = "--replace" ]; then
