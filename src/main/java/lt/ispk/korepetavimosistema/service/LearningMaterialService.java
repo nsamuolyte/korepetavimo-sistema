@@ -1,6 +1,7 @@
 package lt.ispk.korepetavimosistema.service;
 
 import java.util.List;
+import lt.ispk.korepetavimosistema.model.AdminActionType;
 import lt.ispk.korepetavimosistema.model.Assignment;
 import lt.ispk.korepetavimosistema.model.LearningMaterial;
 import lt.ispk.korepetavimosistema.model.NotificationType;
@@ -21,23 +22,28 @@ public class LearningMaterialService {
 
     public static final int TITLE_MAX = 200;
     public static final int TEXT_MAX = 2000;
+    /** Didžiausias administratoriaus nurodomos pašalinimo priežasties ilgis. */
+    public static final int REASON_MAX = 300;
 
     private final LearningMaterialRepository materialRepository;
     private final AssignmentRepository assignmentRepository;
     private final LearningAccessService access;
     private final FileStorageService storage;
     private final NotificationService notificationService;
+    private final AdminActionService adminActionService;
 
     public LearningMaterialService(LearningMaterialRepository materialRepository,
                                    AssignmentRepository assignmentRepository,
                                    LearningAccessService access,
                                    FileStorageService storage,
-                                   NotificationService notificationService) {
+                                   NotificationService notificationService,
+                                   AdminActionService adminActionService) {
         this.materialRepository = materialRepository;
         this.assignmentRepository = assignmentRepository;
         this.access = access;
         this.storage = storage;
         this.notificationService = notificationService;
+        this.adminActionService = adminActionService;
     }
 
     /**
@@ -86,8 +92,42 @@ public class LearningMaterialService {
     /** Pašalina medžiagą ir jos failą; užduotys lieka, tik be susietos medžiagos. */
     @Transactional
     public void delete(User tutor, Long materialId) {
-        LearningMaterial material = getOwned(tutor, materialId);
-        List<Assignment> linked = assignmentRepository.findByMaterialId(materialId);
+        removeMaterial(getOwned(tutor, materialId));
+    }
+
+    /**
+     * Administratorius pašalina netinkamą mokymosi medžiagą (mokymosi medžiagos priežiūra, US-A05).
+     * Priežastis privaloma: ji nusiunčiama korepetitoriui ir įrašoma į administravimo veiksmų žurnalą.
+     */
+    @Transactional
+    public void removeByAdmin(User admin, Long materialId, String reason) {
+        if (admin.getRole() != UserRole.ADMIN) {
+            throw new LearningException("Šalinti kitų naudotojų medžiagą gali tik administratorius.");
+        }
+        String cleanReason = TextRules.required(reason, REASON_MAX, "Nurodykite pašalinimo priežastį.");
+        LearningMaterial material = materialRepository.findById(materialId)
+                .orElseThrow(() -> new LearningException("Medžiaga nerasta."));
+
+        String what = "„" + material.getTitle() + "“ (korepetitorius " + LessonService.fullName(material.getTutor())
+                + ", mokinys " + LessonService.fullName(material.getStudent()) + ")";
+        removeMaterial(material);
+
+        notificationService.notify(material.getTutor(), NotificationType.MATERIAL,
+                "Administratorius pašalino jūsų įkeltą mokymosi medžiagą „" + material.getTitle()
+                        + "“. Priežastis: " + cleanReason,
+                "/tutor/materials");
+        adminActionService.record(admin, AdminActionType.MATERIAL_REMOVED,
+                "Pašalinta mokymosi medžiaga " + what + ". Priežastis: " + cleanReason);
+    }
+
+    /** Visa sistemos mokymosi medžiaga administratoriui. */
+    public List<LearningMaterial> allForAdmin() {
+        return materialRepository.findAllByOrderByUploadedAtDesc();
+    }
+
+    /** Pašalina medžiagą ir jos failą; užduotys lieka, tik be susietos medžiagos. */
+    private void removeMaterial(LearningMaterial material) {
+        List<Assignment> linked = assignmentRepository.findByMaterialId(material.getId());
         for (Assignment assignment : linked) {
             assignment.setMaterial(null);
         }

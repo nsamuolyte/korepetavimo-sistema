@@ -9,4 +9,7 @@ public interface LearningMaterialRepository extends JpaRepository<LearningMateri
     List<LearningMaterial> findByTutorIdOrderByUploadedAtDesc(Long tutorId);
 
     List<LearningMaterial> findByStudentIdOrderByUploadedAtDesc(Long studentId);
+
+    /** Visa sistemos mokymosi medžiaga, naujausia viršuje (administratoriaus priežiūrai). */
+    List<LearningMaterial> findAllByOrderByUploadedAtDesc();
 }
