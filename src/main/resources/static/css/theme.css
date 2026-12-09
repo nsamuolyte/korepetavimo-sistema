@@ -850,3 +850,15 @@ hr {
 [data-bs-theme="dark"] .p-5.bg-white.rounded-3 .btn-primary { --bs-btn-color: #111820; --bs-btn-bg: #dce3ec; --bs-btn-hover-color: #111820; --bs-btn-hover-bg: #fff; }
 [data-bs-theme="dark"] .p-5.bg-white.rounded-3 .btn-outline-primary { --bs-btn-hover-color: #111820; }
 [data-bs-theme="dark"] .badge.bg-light { color: #f0f3f8 !important; }
+
+/* =================== Poraštė visada puslapio apačioje =================== */
+/* Kai turinio mažai, juoda poraštė nebelimpa prie mygtukų, o lieka ekrano apačioje. */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body > .korepkes-footer {
+    margin-top: auto;
+}
