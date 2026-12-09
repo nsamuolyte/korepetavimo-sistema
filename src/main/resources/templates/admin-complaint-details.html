@@ -40,7 +40,11 @@
                 </dd>
 
                 <dt class="col-sm-4">Kategorija</dt>
-                <dd class="col-sm-8" th:text="${complaint.category.label}">Kategorija</dd>
+                <dd class="col-sm-8">
+                    <span th:text="${complaint.category.label}">Kategorija</span>
+                    <a th:if="${complaint.category.name() == 'MATERIAL'}" th:href="@{/admin/materials}"
+                       class="small ms-2">Peržiūrėti mokymosi medžiagą</a>
+                </dd>
 
                 <th:block th:if="${complaint.reportedUser != null}">
                     <dt class="col-sm-4">Skundžiamasi dėl</dt>
